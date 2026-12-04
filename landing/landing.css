@@ -1,0 +1,72 @@
+/* Page-specific styles for the landing page product. Builds on ../assets/upwork.css and its variables. */
+.lp-hero h1{max-width:18ch}
+.lp-hero .btn{margin:0 8px 10px 0}
+.lp-facts{list-style:none;padding:0;margin:34px 0 0;display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:var(--r);background:var(--panel);overflow:hidden}
+.lp-facts li{padding:16px 18px;border-left:1px solid var(--line);color:var(--mute);font-size:14px;line-height:1.4}
+.lp-facts li:first-child{border-left:0}
+.lp-facts b{display:block;color:var(--ink);font-size:16px;margin-bottom:2px}
+.lp-sub{color:var(--mute);max-width:72ch;margin:-4px 0 22px}
+.lp-fine{color:var(--mute);font-size:14px;max-width:80ch}
+
+.pv{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:32px;align-items:center;margin:0 0 44px}
+.pv.flip{grid-template-columns:minmax(0,1fr) minmax(0,1.65fr)}
+.pv.flip .pv-frame{order:2}
+.pv-frame{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);overflow:hidden;box-shadow:0 24px 50px -34px rgba(0,0,0,.45)}
+.pv-chrome{display:flex;align-items:center;gap:6px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.pv-chrome i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.pv-chrome span{margin-left:10px;flex:1;max-width:320px;font-size:12px;color:var(--mute);background:var(--bg);border-radius:6px;padding:3px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pv-stage{position:relative;overflow:hidden;height:420px;background:var(--bg);transition:height .2s}
+.pv-stage iframe{position:absolute;top:0;left:0;border:0;border-radius:0;transform-origin:0 0;background:#fff;max-width:none}
+.pv-stage.phone iframe{top:12px;border-radius:22px;box-shadow:0 0 0 6px var(--ink),0 12px 30px -10px rgba(0,0,0,.5)}
+.pv-info h3{font-size:24px;margin:10px 0 8px;letter-spacing:-.01em}
+.pv-info p{margin:0 0 12px;color:var(--mute)}
+.pv-info ul{margin:0 0 18px;padding-left:18px;color:var(--mute);font-size:15px}
+.pv-info li{margin-bottom:4px}
+.pv-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.pv-actions .btn{padding:9px 16px}
+.pv-toggle{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
+.pv-toggle button{font:600 14px var(--font);color:var(--mute);background:transparent;border:0;padding:10px 14px;cursor:pointer}
+.pv-toggle button[aria-pressed=true]{background:var(--soft);color:var(--acc)}
+.pv-toggle button:focus-visible,.btn:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+
+.lp-table{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--panel)}
+.lp-table table{width:100%;border-collapse:collapse;font-size:15px;min-width:560px}
+.lp-table th,.lp-table td{padding:13px 18px;text-align:left;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.lp-table thead th{border-top:0;color:var(--mute);font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.lp-table tbody th{font-weight:600}
+
+.lp-incl .card h3,.lp-send .card h3{font-size:17px}
+.lp-tiers{align-items:start}
+.lp-tiers .tier{position:relative;padding:24px}
+.lp-tiers .tier h3{font-size:22px}
+.lp-tiers .tier.best{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.lp-tiers .tier .tag{margin-bottom:10px}
+.lp-days{margin:2px 0 12px;font-size:14px;color:var(--ink);font-weight:600}
+.lp-tiers .tier li{margin-bottom:7px;font-size:15px}
+.lp-not{margin-top:16px}
+.steps li h3{font-size:17px}.steps li p{margin:4px 0 0;color:var(--mute);font-size:15px}
+.lp-faq details{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);margin-bottom:10px}
+.lp-faq summary{cursor:pointer;padding:16px 48px 16px 20px;font-weight:600;list-style:none;position:relative;border-radius:var(--r)}
+.lp-faq summary::-webkit-details-marker{display:none}
+.lp-faq summary:after{content:"";position:absolute;right:22px;top:50%;width:9px;height:9px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:translateY(-70%) rotate(45deg);transition:transform .15s}
+.lp-faq details[open] summary:after{transform:translateY(-30%) rotate(225deg)}
+.lp-faq details p{margin:0;padding:0 20px 18px;color:var(--mute);max-width:78ch}
+.lp-cta{margin-top:56px;background:var(--soft);border-radius:var(--r);padding:40px 32px;text-align:center}
+.lp-cta h2{margin:0 0 6px;font-size:28px}
+.lp-cta p{margin:0 0 20px;color:var(--mute)}
+.lp-cta .btn{margin:4px}
+@media (max-width:860px){
+  .pv,.pv.flip{grid-template-columns:minmax(0,1fr);gap:18px}
+  .pv.flip .pv-frame{order:0}
+  .lp-facts{grid-template-columns:1fr 1fr}
+  .lp-facts li:nth-child(3){border-left:0}
+  .lp-facts li:nth-child(n+3){border-top:1px solid var(--line)}
+}
+@media (max-width:520px){
+  .lp-hero .btn{display:block;text-align:center;margin-right:0}
+  .lp-cta{padding:30px 20px}
+  .lp-cta .btn{display:block}
+  .pv-actions .btn{flex:1;text-align:center}
+}
+.lp-hero .tag{margin-bottom:14px}
+.lp-send{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}

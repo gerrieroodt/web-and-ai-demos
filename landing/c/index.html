@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lumenqueue - the weekly rota that fills itself (demo)</title>
+<meta name="description" content="Demo landing page for an invented software product: shift scheduling for small teams, with an early access request form.">
+<meta name="theme-color" content="#fff8e1">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<p class="demo-bar">Demo page for an invented product, with sample content. <a href="../">Back to the landing page product</a></p>
+
+<header class="site">
+  <a class="logo" href="#top"><span class="mark" aria-hidden="true"></span>lumenqueue</a>
+  <nav aria-label="Page"><a href="#features">Features</a><a href="#how">How it works</a><a href="#faq">Questions</a><a class="btn sm" href="#access">Get early access</a></nav>
+</header>
+
+<main id="top">
+<section class="hero">
+  <div class="hero-copy">
+    <p class="label">Shift scheduling for small teams</p>
+    <h1>The weekly rota that <mark>fills itself.</mark></h1>
+    <p class="lead">People mark when they can work. Lumenqueue drafts the week, flags the gaps, and sends everyone their shifts. You approve it instead of building it.</p>
+    <p class="actions"><a class="btn" href="#access">Get early access</a><a class="btn alt" href="#how">See how it works</a></p>
+    <p class="fine">In private beta. No card needed to join the list.</p>
+  </div>
+  <div class="mock" aria-hidden="true">
+    <div class="mock-bar"><i></i><i></i><i></i><b>Week 24 / draft</b></div>
+    <div class="mock-grid">
+      <span class="h"></span><span class="h">Mon</span><span class="h">Tue</span><span class="h">Wed</span><span class="h">Thu</span><span class="h">Fri</span>
+      <span class="who">Open</span><span class="s a">Ana</span><span class="s a">Ana</span><span class="s b">Tumi</span><span class="s b">Tumi</span><span class="s gap">Gap</span>
+      <span class="who">Mid</span><span class="s c">Jo</span><span class="s b">Tumi</span><span class="s c">Jo</span><span class="s a">Ana</span><span class="s c">Jo</span>
+      <span class="who">Close</span><span class="s b">Tumi</span><span class="s c">Jo</span><span class="s a">Ana</span><span class="s c">Jo</span><span class="s a">Ana</span>
+    </div>
+    <div class="mock-foot"><span>1 gap to fill</span><span class="go">Approve week</span></div>
+  </div>
+</section>
+
+<section id="features" class="sec">
+  <p class="label">What it does</p>
+  <h2>Less spreadsheet, fewer group chats.</h2>
+  <div class="feats">
+    <article class="f1"><h3>Availability in one tap</h3><p>Each person marks the shifts they can and cannot work from their phone. No app to install.</p></article>
+    <article class="f2"><h3>A draft, not a blank page</h3><p>The week is drafted from availability and your own rules: who opens, who closes, who never works a double.</p></article>
+    <article class="f3"><h3>Gaps flagged early</h3><p>An uncovered shift is shown in the draft, with the people who could still take it.</p></article>
+    <article class="f4"><h3>Swaps without you</h3><p>Two people agree on a swap, you get one notice to approve. The rota updates itself.</p></article>
+  </div>
+</section>
+
+<section id="how" class="sec band">
+  <div class="band-in">
+    <p class="label">How it works</p>
+    <h2>Three steps, every week.</h2>
+    <ol class="steps3">
+      <li><b>01</b><h3>Set the shape</h3><p>Name your shifts and how many people each one needs. Done once.</p></li>
+      <li><b>02</b><h3>Collect availability</h3><p>A link goes out on the day you choose. People answer in a minute.</p></li>
+      <li><b>03</b><h3>Approve and send</h3><p>Check the draft, fix what you want, press approve. Everyone gets their week.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section id="faq" class="sec narrow">
+  <p class="label">Questions</p>
+  <h2>Before you ask.</h2>
+  <details><summary>Who is it for?</summary><p>Cafes, shops, clinics and studios: any team small enough that one person still builds the rota by hand.</p></details>
+  <details><summary>Does my team need to install anything?</summary><p>No. Availability and shifts open from a link in the browser.</p></details>
+  <details><summary>Can I change the draft?</summary><p>Yes. The draft is a starting point. Drag a name to another shift and the gaps update.</p></details>
+  <details><summary>What does it cost?</summary><p>Pricing is set when the beta ends. People on the early access list hear first.</p></details>
+</section>
+
+<section id="access" class="sec access">
+  <div class="access-copy">
+    <p class="label">Early access</p>
+    <h2>Join the beta list.</h2>
+    <p>Tell us about your team and we will send an invitation when a place opens.</p>
+  </div>
+  <div class="access-form">
+    <form data-demo-form novalidate>
+      <div class="field">
+        <label for="name">Name</label>
+        <input id="name" name="name" type="text" autocomplete="name" required minlength="2" data-label="Name" data-required="Your name is needed." data-short="Please enter your full name.">
+      </div>
+      <div class="field">
+        <label for="email">Work e-mail</label>
+        <input id="email" name="email" type="email" autocomplete="email" required pattern="[^@\s]+@[^@\s]+\.[^@\s]{2,}" data-label="Work e-mail" data-required="An e-mail address is needed for the invitation." data-invalid="That is not a complete e-mail address (name@company.com).">
+      </div>
+      <div class="field">
+        <label for="team">Team size</label>
+        <select id="team" name="team" required data-label="Team size" data-required="Please choose a team size.">
+          <option value="">Choose one</option>
+          <option>2 to 5 people</option>
+          <option>6 to 15 people</option>
+          <option>16 to 40 people</option>
+          <option>More than 40</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="pain">What takes the longest in your rota today? <span class="opt">optional</span></label>
+        <textarea id="pain" name="pain" rows="3" maxlength="300" data-label="Biggest problem"></textarea>
+      </div>
+      <div class="field check">
+        <input id="ok" name="ok" type="checkbox" required data-required="Please tick this so we may send the invitation.">
+        <label for="ok">Send my invitation to this address.</label>
+      </div>
+      <button class="btn wide" type="submit">Request early access</button>
+      <p class="fine">Demo form: it checks your entries and shows a confirmation here. Nothing is sent or stored.</p>
+    </form>
+    <div id="form-done" class="done" tabindex="-1" hidden role="status">
+      <p class="stamp">You are on the list</p>
+      <h3>Thanks. Here is what we got:</h3>
+      <dl id="form-summary"></dl>
+      <p class="fine">Demo only: nothing left your browser.</p>
+      <button id="form-again" class="btn alt" type="button">Start over</button>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="site">
+  <p><b>lumenqueue</b> is an invented product; the names in the rota are made up.</p>
+  <p>Demo built by Gerrie Roodt: AI-assisted, human-reviewed. <a href="../">See the landing page product</a></p>
+</footer>
+<script src="form.js"></script>
+</body>
+</html>

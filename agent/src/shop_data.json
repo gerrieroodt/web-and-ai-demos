@@ -1,0 +1,24 @@
+{
+  "shop": "Pebblewick Tea Co. (an invented shop used for this demo)",
+  "currency": "USD",
+  "next_order_number": 1003,
+  "products": [
+    {"sku": "TEA-EG-100", "name": "Earl Grey, loose leaf, 100 g", "category": "black tea", "price_cents": 890, "stock": 42},
+    {"sku": "TEA-EG-250", "name": "Earl Grey, loose leaf, 250 g", "category": "black tea", "price_cents": 1950, "stock": 6},
+    {"sku": "TEA-SN-100", "name": "Sencha green tea, 100 g", "category": "green tea", "price_cents": 1120, "stock": 18},
+    {"sku": "TEA-RB-100", "name": "Rooibos with vanilla, 100 g", "category": "herbal", "price_cents": 760, "stock": 0},
+    {"sku": "TEA-CH-050", "name": "Chamomile flowers, 50 g", "category": "herbal", "price_cents": 640, "stock": 25},
+    {"sku": "POT-GL-600", "name": "Glass teapot with infuser, 600 ml", "category": "teaware", "price_cents": 2400, "stock": 3},
+    {"sku": "TIN-ST-001", "name": "Storage tin, airtight, small", "category": "teaware", "price_cents": 550, "stock": 60}
+  ],
+  "orders": [
+    {"order_id": "PW-1001", "status": "shipped", "customer": "Sample Customer A", "created": "2026-11-28T09:14:00Z",
+     "lines": [{"sku": "TEA-SN-100", "quantity": 2, "unit_price_cents": 1120, "line_total_cents": 2240}],
+     "total_cents": 2240, "note": ""},
+    {"order_id": "PW-1002", "status": "packing", "customer": "Sample Customer B", "created": "2026-12-01T15:40:00Z",
+     "lines": [{"sku": "POT-GL-600", "quantity": 1, "unit_price_cents": 2400, "line_total_cents": 2400},
+               {"sku": "TEA-CH-050", "quantity": 1, "unit_price_cents": 640, "line_total_cents": 640}],
+     "total_cents": 3040, "note": "gift wrap"}
+  ],
+  "idempotency": {}
+}

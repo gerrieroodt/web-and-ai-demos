@@ -1,0 +1,26 @@
+FIELD VALUES (cleaned value compared with the planted truth, 54 records with a SKU)
+  name      54 of 54 correct
+  brand     54 of 54 correct
+  category  54 of 54 correct
+  price     54 of 54 correct
+  weight_g  54 of 54 correct
+  date      54 of 54 correct
+  in_stock  54 of 54 correct
+  qty       54 of 54 correct
+
+PLANTED PROBLEMS (planted by the generator / flagged by the cleaner on the same records)
+  duplicate                 planted  8  flagged  8  match
+  duplicate_price_conflict  planted  4  flagged  4  match
+  price_missing             planted  2  flagged  2  match
+  currency_unknown          planted  2  flagged  2  match
+  weight_missing            planted  3  flagged  3  match
+  weight_unit_missing       planted  1  flagged  1  match
+  date_invalid              planted  3  flagged  3  match
+  date_missing              planted  1  flagged  1  match
+  brand_missing             planted  2  flagged  2  match
+  stock_unknown             planted  3  flagged  3  match
+  no_sku                    planted  2  flagged  2  match
+
+ROW COUNT  clean file 54 rows, expected 54 unique SKUs; held for review 2, planted without a SKU 2
+
+RESULT: ALL CHECKS PASS

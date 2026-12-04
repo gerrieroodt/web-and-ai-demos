@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI agent / MCP server / Claude API integration - Gerrie Roodt</title><meta name="description" content="A tool server or agent that lets an AI assistant work with your own systems: built, tested and handed over with a recorded run. See a real MCP server used by Claude in Claude Code, with every JSON-RPC line recorded.">
+<link rel="icon" href="data:,"><link rel="stylesheet" href="../assets/upwork.css"><link rel="stylesheet" href="agent.css"></head><body>
+<header class="top"><div class="wrap"><a class="brand" href="../">Gerrie Roodt <span>/ builds</span></a>
+<nav><a href="../#products">Products</a><a href="../#how">How it works</a><a href="https://www.upwork.com/freelancers/~014e9e395b6da03f6e" rel="noopener">Hire on Upwork</a></nav></div></header>
+<main class="wrap">
+
+<section class="hero">
+  <span class="tag">AI agent / MCP server / Claude API</span>
+  <h1>Let an AI assistant work with your own systems, safely</h1>
+  <p>I build the piece in the middle: a tool server (Model Context Protocol) or a Claude API integration that gives an assistant a short, checked list of things it may do with your orders, bookings, stock or documents. You get the source, the tests and a recorded run that proves it works.</p>
+  <div class="cta"><a class="btn" href="#real">Watch Claude use it</a><a class="btn ghost" href="#demo">The scripted test run</a><a class="btn ghost" href="#tiers">What each tier includes</a></div>
+  <p class="sub">AI-assisted, human-reviewed: the code is produced with an AI build system and read, run and tested by me before delivery.</p>
+</section>
+
+<section id="what">
+  <h2>What this is</h2>
+  <p class="lead">An assistant on its own can only talk. To look up an order or book a slot it needs tools: small, named actions with fixed inputs. The Model Context Protocol (MCP) is the open standard for offering those tools, so the same server works in Claude Desktop, Claude Code and any other MCP client, and behind your own app through the Claude API.</p>
+  <div class="grid">
+    <div class="card"><h3>An MCP server</h3><p>Your system's actions as tools: search, read, create, update. Each has a schema, a description the assistant reads, and rules it cannot talk its way around.</p></div>
+    <div class="card"><h3>A Claude API integration</h3><p>Your app or back office calls Claude with your tools attached: a support desk that reads real orders, a form that files itself, a report written from live data.</p></div>
+    <div class="card"><h3>An agent for one job</h3><p>A loop that works a task through several tool calls and stops for a person's yes before anything that changes data.</p></div>
+  </div>
+</section>
+
+<section id="arch">
+  <h2>How the pieces fit</h2>
+  <p class="lead">The demo below is this picture with an order desk for an invented tea shop. The server is the green box; everything it lets through is checked twice, first against the tool's schema and then against the shop's own rules.</p>
+  <div class="arch">
+    <svg class="wide" viewBox="0 0 1040 290" role="img" aria-labelledby="archT archD">
+      <title id="archT">Architecture of the Order Desk demo</title>
+      <desc id="archD">A person talks to an AI assistant. The assistant, as MCP client, sends JSON-RPC messages over stdio to the Order Desk MCP server. The server checks arguments, applies business rules, writes an audit log and reads or writes the shop data.</desc>
+      <defs><marker id="ah1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="hd" d="M0 0L10 5L0 10z"/></marker></defs>
+      <rect class="box" x="16" y="80" width="160" height="110" rx="12"/>
+      <text class="t" x="96" y="124" text-anchor="middle">A person</text>
+      <text class="m" x="96" y="148" text-anchor="middle">asks in plain words</text>
+      <path class="ln" d="M182 135H244" marker-end="url(#ah1)" marker-start="url(#ah1)"/>
+      <rect class="box" x="250" y="60" width="230" height="150" rx="12"/>
+      <text class="t" x="365" y="96" text-anchor="middle">AI assistant</text>
+      <text class="m" x="365" y="120" text-anchor="middle">the MCP client:</text>
+      <text class="m" x="365" y="140" text-anchor="middle">Claude Desktop, Claude Code</text>
+      <text class="m" x="365" y="160" text-anchor="middle">or your app on the Claude API</text>
+      <text class="m" x="365" y="188" text-anchor="middle">(your account, your key)</text>
+      <path class="ln" d="M486 135H574" marker-end="url(#ah1)" marker-start="url(#ah1)"/>
+      <text class="a" x="530" y="118" text-anchor="middle">JSON-RPC</text>
+      <text class="a" x="530" y="160" text-anchor="middle">over stdio</text>
+      <rect class="srv" x="580" y="20" width="250" height="250" rx="12"/>
+      <text class="t" x="705" y="52" text-anchor="middle">Order Desk MCP server</text>
+      <text class="m" x="705" y="72" text-anchor="middle">Python, standard library only</text>
+      <rect class="in" x="600" y="88" width="210" height="48" rx="8"/>
+      <text x="705" y="108" text-anchor="middle">1. Check the arguments</text>
+      <text class="m" x="705" y="126" text-anchor="middle">against each tool's schema</text>
+      <rect class="in" x="600" y="146" width="210" height="48" rx="8"/>
+      <text x="705" y="166" text-anchor="middle">2. Apply the shop's rules</text>
+      <text class="m" x="705" y="184" text-anchor="middle">stock, limits, safe retries</text>
+      <rect class="in" x="600" y="204" width="210" height="48" rx="8"/>
+      <text x="705" y="224" text-anchor="middle">3. Write the audit log</text>
+      <text class="m" x="705" y="242" text-anchor="middle">every call, allowed or refused</text>
+      <path class="ln" d="M836 135H884" marker-end="url(#ah1)" marker-start="url(#ah1)"/>
+      <rect class="box" x="890" y="80" width="134" height="110" rx="12"/>
+      <text class="t" x="957" y="116" text-anchor="middle">Shop data</text>
+      <text class="m" x="957" y="140" text-anchor="middle">a JSON file here,</text>
+      <text class="m" x="957" y="158" text-anchor="middle">your database or</text>
+      <text class="m" x="957" y="176" text-anchor="middle">API in a real job</text>
+    </svg>
+    <svg class="tall" viewBox="0 0 340 690" role="img" aria-labelledby="archT2">
+      <title id="archT2">Architecture of the Order Desk demo: person, AI assistant, MCP server, shop data, top to bottom</title>
+      <defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="hd" d="M0 0L10 5L0 10z"/></marker></defs>
+      <rect class="box" x="30" y="10" width="280" height="64" rx="12"/>
+      <text class="t" x="170" y="38" text-anchor="middle">A person</text>
+      <text class="m" x="170" y="58" text-anchor="middle">asks in plain words</text>
+      <path class="ln" d="M170 80V112" marker-end="url(#ah2)" marker-start="url(#ah2)"/>
+      <rect class="box" x="30" y="118" width="280" height="124" rx="12"/>
+      <text class="t" x="170" y="148" text-anchor="middle">AI assistant</text>
+      <text class="m" x="170" y="170" text-anchor="middle">the MCP client:</text>
+      <text class="m" x="170" y="190" text-anchor="middle">Claude Desktop, Claude Code</text>
+      <text class="m" x="170" y="210" text-anchor="middle">or your app on the Claude API</text>
+      <text class="m" x="170" y="230" text-anchor="middle">(your account, your key)</text>
+      <path class="ln" d="M170 248V298" marker-end="url(#ah2)" marker-start="url(#ah2)"/>
+      <text class="a" x="182" y="278">JSON-RPC over stdio</text>
+      <rect class="srv" x="30" y="304" width="280" height="250" rx="12"/>
+      <text class="t" x="170" y="334" text-anchor="middle">Order Desk MCP server</text>
+      <text class="m" x="170" y="354" text-anchor="middle">Python, standard library only</text>
+      <rect class="in" x="50" y="368" width="240" height="50" rx="8"/>
+      <text x="170" y="389" text-anchor="middle">1. Check the arguments</text>
+      <text class="m" x="170" y="408" text-anchor="middle">against each tool's schema</text>
+      <rect class="in" x="50" y="428" width="240" height="50" rx="8"/>
+      <text x="170" y="449" text-anchor="middle">2. Apply the shop's rules</text>
+      <text class="m" x="170" y="468" text-anchor="middle">stock, limits, safe retries</text>
+      <rect class="in" x="50" y="488" width="240" height="50" rx="8"/>
+      <text x="170" y="509" text-anchor="middle">3. Write the audit log</text>
+      <text class="m" x="170" y="528" text-anchor="middle">every call, allowed or refused</text>
+      <path class="ln" d="M170 560V592" marker-end="url(#ah2)" marker-start="url(#ah2)"/>
+      <rect class="box" x="30" y="598" width="280" height="82" rx="12"/>
+      <text class="t" x="170" y="628" text-anchor="middle">Shop data</text>
+      <text class="m" x="170" y="648" text-anchor="middle">a JSON file here, your database</text>
+      <text class="m" x="170" y="666" text-anchor="middle">or API in a real job</text>
+    </svg>
+  </div>
+  <p class="note"><b>Two kinds of proof below, one server.</b> First a real assistant as the client: Claude, running in Claude Code, decides which tools to call and what to tell the person. Then a scripted test client that sends a fixed set of calls, so every line repeats exactly and every error case is shown. The server file is the same in both, unchanged.</p>
+</section>
+
+<section id="real">
+  <h2>A real run: Claude working the order desk</h2>
+  <p class="lead">The server connected to Claude Code, with Claude as the assistant. A person asked for an order the shop could only partly fill. Claude looked the products up, checked stock, stopped to ask, and placed the order only after the person said yes. Every protocol line between client and server was captured as it happened and is shown unedited.</p>
+  <ul class="facts">
+    <li><b id="r-client">Claude Code 2.1.296</b><span>the MCP client</span></li>
+    <li><b id="r-model">claude-sonnet-5-5</b><span>the model behind the assistant</span></li>
+    <li><b id="r-calls">5</b><span>tool calls Claude chose to make, over two turns</span></li>
+    <li><b id="r-sdk">8</b><span>calls from the official MCP Python SDK, refusals included</span></li>
+  </ul>
+
+  <div class="run" id="realrun">
+    <div class="pane" style="grid-column:1/-1"><p>The step-by-step viewer needs JavaScript. The same recording is in plain text here: <a href="transcript_real.txt">transcript_real.txt</a>.</p></div>
+  </div>
+  <p class="small">Recorded <span id="r-when">2026-12-04</span>. Claude run: Claude Code in headless mode (<code>claude -p</code>), two turns of one conversation, on a copy of the shop data. SDK run: the <code>mcp</code> Python package as the client, no language model, fixed calls so that every refusal appears. The lines were captured by a small pass-through (<a href="src/wiretap.py.txt">wiretap.py</a>) between the client and the unmodified server. Claude's replies are shown as the client printed them; the client's own internal steps never reach the server and are not shown. A language model words things differently each time, so a new run will not read the same.</p>
+
+  <div class="cols">
+    <div class="demo">
+      <h3>Where the safety comes from</h3>
+      <ul>
+        <li><b>Writing needs a person.</b> In the first turn only the three read-only tools were approved in the client. <code>place_order</code> was offered but not approved; Claude did not try it and asked instead (steps 3 to 8).</li>
+        <li><b>The server says so too.</b> Its handshake tells the assistant to look a product up first and to ask the person before <code>place_order</code> (step 1).</li>
+        <li><b>The rules live in the server.</b> Too many teapots, over the per-order limit, a malformed code: refused in code whatever the client sends, and nothing changes (SDK steps 4 to 6).</li>
+        <li><b>A retry is safe.</b> The same idempotency key returns the first order, not a second one (SDK step 8).</li>
+        <li><b>No tool, no action.</b> Asked to delete orders, Claude said it had no way to and sent nothing. A client that calls a made-up tool gets a protocol error (SDK step 10).</li>
+      </ul>
+    </div>
+    <div class="demo">
+      <h3>What the server logged</h3>
+      <pre class="code raw" id="realaudit" tabindex="0">The audit log of both runs is in transcript_real.txt.</pre>
+    </div>
+  </div>
+</section>
+
+<section id="demo">
+  <h2>The scripted test run</h2>
+  <p class="lead">The same server started as a real process and sent 16 fixed messages over its standard input. No language model took part, so every line repeats exactly and you can re-run it yourself. Every line in both directions is shown unedited: the handshake, the tool list, an order placed and read back, a retry that does not double the order, and six kinds of error.</p>
+  <ul class="facts">
+    <li><b id="f-msgs">16</b><span>messages sent to the server</span></li>
+    <li><b id="f-answers">15</b><span>answers read back (one message is a notification)</span></li>
+    <li><b id="f-errors">6</b><span>error cases, each refused in plain words</span></li>
+    <li><b id="f-tests">23 of 23</b><span>automated tests passing</span></li>
+    <li><b id="f-lines">364</b><span>lines in the server, no packages to install</span></li>
+  </ul>
+  <p class="small">How these were measured: the counts come from the recording itself (<a href="transcript.txt">transcript.txt</a>); the tests are <code>python3 -m unittest test_order_desk</code>, run when the recording was published; the line count is the whole server file, comments and blank lines included. Recorded <span id="f-when">2026-12-03</span> on <span id="f-env">Python 3</span>.</p>
+
+  <div class="run" id="run">
+    <div class="pane" style="grid-column:1/-1"><p>The step-by-step viewer needs JavaScript. The same recording is in plain text here: <a href="transcript.txt">transcript.txt</a>.</p></div>
+  </div>
+  <p class="small">Green = answered, amber = the tool refused and said why (an assistant can read that and recover), red = a protocol error. Use the arrow keys to move between steps. Timing is the wall-clock time from writing a request to reading its answer on a local pipe, with no network and no language model in the path: median <span id="f-median">under 1 ms</span>, slowest <span id="f-slowest">step 1</span> (step 1, which includes starting Python). It says nothing about how fast an assistant replies.</p>
+
+  <div class="cols">
+    <div class="demo">
+      <h3>The four tools the assistant is offered</h3>
+      <table class="files">
+        <tr><td><code>find_products</code></td><td>Search the catalogue by name or category. Read-only.</td></tr>
+        <tr><td><code>check_stock</code></td><td>Can a quantity of one product be supplied now? Read-only.</td></tr>
+        <tr><td><code>get_order</code></td><td>Status, lines and total of one order. Read-only.</td></tr>
+        <tr><td><code>place_order</code></td><td>Create an order and reserve stock. The only tool that writes; a repeated call with the same key returns the first order.</td></tr>
+      </table>
+    </div>
+    <div class="demo">
+      <h3>What the server wrote to its audit log</h3>
+      <pre class="code raw" id="audit" tabindex="0">The audit log of the recorded run is at the end of transcript.txt.</pre>
+    </div>
+  </div>
+
+  <div class="demo">
+    <h3>Read the source</h3>
+    <p class="small" style="margin-top:0">Published as .txt so they open in the browser. Save without the .txt ending to run them: Python 3 (recorded and tested with 3.12), nothing to install.</p>
+    <table class="files">
+      <tr><td><a href="src/order_desk_server.py.txt">order_desk_server.py</a></td><td>The MCP server: protocol, tool definitions, argument checks, the shop's rules, atomic save.</td></tr>
+      <tr><td><a href="src/record_run.py.txt">record_run.py</a></td><td>The scripted client that made this recording. Run it yourself and compare.</td></tr>
+      <tr><td><a href="src/test_order_desk.py.txt">test_order_desk.py</a></td><td>The tests, including one that drives the server as a real process and checks that nothing but protocol messages reaches stdout.</td></tr>
+      <tr><td><a href="src/shop_data.json.txt">shop_data.json</a></td><td>The invented shop: seven products, two sample orders.</td></tr>
+      <tr><td><a href="transcript.txt">transcript.txt</a></td><td>The scripted recording as plain text.</td></tr>
+      <tr><td><a href="transcript_real.txt">transcript_real.txt</a></td><td>The real-client runs (Claude Code with Claude, and the MCP Python SDK) as plain text.</td></tr>
+      <tr><td><a href="src/wiretap.py.txt">wiretap.py</a></td><td>The pass-through that captured every line between a client and the server, unchanged.</td></tr>
+      <tr><td><a href="src/sdk_client.py.txt">sdk_client.py</a></td><td>The MCP Python SDK client run. Needs <code>pip install mcp</code>; works on a copy of the shop data.</td></tr>
+      <tr><td><a href="src/build_real_run.py.txt">build_real_run.py</a></td><td>Turns the captured logs into transcript_real.txt and this page's viewer data.</td></tr>
+    </table>
+  </div>
+</section>
+
+<section id="get">
+  <h2>What you get</h2>
+  <div class="grid">
+    <div class="card"><h3>Tools shaped to your work</h3><p>Named after what your staff actually do, with descriptions written for the assistant, so it picks the right one and fills it in correctly.</p></div>
+    <div class="card"><h3>Guard rails in code</h3><p>Schema checks, your business limits, read-only by default, and safe retries on anything that writes. The rules live in the server, not in a prompt.</p></div>
+    <div class="card"><h3>Errors an assistant can use</h3><p>A refusal says what was wrong and what to do next, as in steps 10 to 12 of the scripted run, so the conversation continues instead of breaking.</p></div>
+    <div class="card"><h3>Tests and a recorded run</h3><p>The same two proofs you see on this page, for your server: a test file you can run and a transcript of the real thing answering.</p></div>
+    <div class="card"><h3>Your keys stay yours</h3><p>API keys and passwords are read from the environment on your machine. None are written into the code and I do not need your production secrets.</p></div>
+    <div class="card"><h3>Source and setup notes</h3><p>All the code is yours, with a short guide: how to start it, how to connect it to your MCP client, how to add a tool later.</p></div>
+  </div>
+</section>
+
+<section id="tiers">
+  <h2>Three tiers, by scope</h2>
+  <p class="lead">Prices are shown on the Upwork listing. If your job sits between two tiers, message me on Upwork and I will say which one fits before you order.</p>
+  <div class="tiers">
+    <div class="tier"><h3>Starter</h3><span class="days">Delivery in 5 days</span>
+      <p>One server, one system.</p>
+      <ul><li>One MCP server <i>or</i> one Claude API integration</li><li>Up to 3 tools over one data source (a file, a SQLite or MySQL database, or one REST API)</li><li>Read-only tools, or one write action with safe retry</li><li>Local (stdio) transport</li><li>Tests, a recorded run, setup notes</li><li>One round of changes</li></ul></div>
+    <div class="tier"><h3>Standard</h3><span class="days">Delivery in 8 days</span>
+      <p>A working assistant for one job.</p>
+      <ul><li>Everything in Starter</li><li>Up to 8 tools across two systems</li><li>Write actions with a confirmation step and an audit log</li><li>An agent loop on the Claude API that uses the tools, with its instructions</li><li>A set of test conversations you approve, run against your own API key</li><li>Two rounds of changes</li></ul></div>
+    <div class="tier"><h3>Premium</h3><span class="days">Delivery in 14 days</span>
+      <p>Ready for your team to run.</p>
+      <ul><li>Everything in Standard</li><li>Up to 15 tools across three systems</li><li>Network (HTTP) transport with access control, for use by more than one person</li><li>Rate limits and per-tool permissions</li><li>Packaged for your server (Docker or a service file) with a handover document</li><li>Three rounds of changes</li></ul></div>
+  </div>
+</section>
+
+<section id="send">
+  <h2>What you send</h2>
+  <div class="cols">
+    <div class="demo"><h3>To start</h3>
+      <ul><li>What the assistant should be able to do, in your own words: five to ten example requests are ideal</li><li>Which system holds the data, and how it is reached (API documentation, a database layout or a sample file)</li><li>The rules a new member of staff would be told: limits, what needs a manager's yes, what is never allowed</li><li>Where it will run: Claude Desktop, Claude Code, or inside your own app</li></ul></div>
+    <div class="demo"><h3>What I do not need</h3>
+      <ul><li>Your production passwords or API keys: I build against a test account or sample data, and you add the real keys on your side</li><li>Real customer records: a few made-up rows in the right shape are enough</li><li>A finished specification: the example requests are the specification</li></ul></div>
+  </div>
+</section>
+
+<section id="order">
+  <h2>How ordering works on Upwork</h2>
+  <ol class="steps">
+    <li><b>Message me on Upwork</b><br>Say what the assistant should do and which system it touches. I answer with the tier that fits and any questions.</li>
+    <li><b>Order through Upwork</b><br>You pick the tier on the listing. Upwork holds the payment until you accept the work.</li>
+    <li><b>I build and test</b><br>You get the tool list early, to check the names and rules before the rest is built.</li>
+    <li><b>Delivery and changes</b><br>Source, tests, recorded run and setup notes arrive through Upwork. Changes within the tier's rounds are included.</li>
+  </ol>
+  <p class="small">Messages, files and payment all stay on Upwork.</p>
+</section>
+
+<section id="faq">
+  <h2>Questions</h2>
+  <details class="faq"><summary>Was an AI model used in the demo on this page?</summary><p>Yes, in the real run: Claude (claude-sonnet-5-5) in Claude Code chose every tool call and wrote every reply shown there. The scripted run and the SDK run use no model, so they repeat exactly and you can re-run them from the published source. The code itself was produced with an AI build system and reviewed and tested by me, as all my work is.</p></details>
+  <details class="faq"><summary>Who pays for the AI usage once it is running?</summary><p>You do, on your own Claude account with your own API key or subscription. The server I build has no usage cost of its own: it is ordinary code that runs on your machine or server.</p></details>
+  <details class="faq"><summary>Can the assistant do something it should not, like delete orders?</summary><p>Only tools that exist can be called, and each one checks its input and your rules before it touches data. In the real run Claude was asked to delete two orders: there is no tool for it, so it said so and sent nothing. In the scripted run, step 13 asks for a tool named delete_all_orders: the server answers that there is no such tool. Tools that change data are kept few, and from the Standard tier on they wait for a person's confirmation.</p></details>
+  <details class="faq"><summary>Which languages and systems do you work with?</summary><p>Python or PHP for the server, against files, SQLite, MySQL or a REST API. If your system is something else, ask on Upwork before ordering and I will tell you plainly whether I can do it.</p></details>
+  <details class="faq"><summary>Does an MCP server only work with Claude?</summary><p>No. MCP is an open protocol and the server does not know which assistant is on the other end. The setup notes I write cover Claude clients (Claude Desktop and Claude Code).</p></details>
+  <details class="faq"><summary>What if my system has no API?</summary><p>Then the first job may be a small, safe way in: a read-only database view or an export the server can read. That can be part of the order if it fits the tier; I will say so before you order.</p></details>
+</section>
+
+<div class="note end"><p><b>Have a system an assistant should be able to use?</b> Send the example requests on Upwork and I will tell you which tier fits.</p><a class="btn" href="https://www.upwork.com/freelancers/~014e9e395b6da03f6e" rel="noopener">Message me on Upwork</a></div>
+
+</main>
+<footer><div class="wrap">Work is produced with an AI build system and checked by Gerrie Roodt before delivery. Orders, messages and payment go through Upwork only.</div></footer>
+<script src="run.js"></script><script src="agent.js"></script><script src="real_run.js"></script><script src="real.js"></script>
+</body></html>

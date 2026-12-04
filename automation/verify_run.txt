@@ -1,0 +1,66 @@
+#!/usr/bin/env python3
+"""Independent check of a catalogue_cleaner run against the truth file the site generator wrote.
+
+    python3 verify_run.txt <truth.csv> <clean_catalogue.csv> <needs_review.csv> [<verification.txt>]
+
+It shares no code with the cleaner. For every planted record it compares each cleaned field with
+the value that was really planted, and for every planted problem it checks that the cleaner
+flagged it (and flagged nothing of that kind anywhere else). Exit code 0 only if all checks pass.
+"""
+import csv, sys
+
+RATES = {"USD": 1.0, "EUR": 1.08, "GBP": 1.27}       # the same job config the cleaner was given
+PROBLEMS = ["duplicate", "duplicate_price_conflict", "price_missing", "currency_unknown", "weight_missing",
+            "weight_unit_missing", "date_invalid", "date_missing", "brand_missing", "stock_unknown", "no_sku"]
+
+def main(truth_path, clean_path, review_path, out_path=None):
+    truth = list(csv.DictReader(open(truth_path, encoding="utf-8")))
+    clean = {r["sku"]: r for r in csv.DictReader(open(clean_path, encoding="utf-8"))}
+    review = list(csv.DictReader(open(review_path, encoding="utf-8")))
+    lines, bad = [], 0
+    fields = dict.fromkeys(["name", "brand", "category", "price", "weight_g", "date", "in_stock", "qty"], 0)
+    wrong = []
+    with_sku = [t for t in truth if t["sku"]]
+    for t in with_sku:
+        c = clean.get(t["sku"])
+        if c is None:
+            wrong.append("%s missing from the clean file" % t["sku"]); continue
+        expect_price = "%.2f" % round(float(t["price"]) * RATES[t["currency"]] + 1e-9, 2) if t["price"] else ""
+        pairs = [("name", t["name"], c["name"]), ("brand", t["brand"], c["brand"]), ("category", t["category"], c["category"]),
+                 ("price", expect_price, c["price_usd"]), ("weight_g", t["weight_g"], c["weight_g"]),
+                 ("date", t["date"], c["last_updated"]), ("in_stock", t["in_stock"], c["in_stock"]), ("qty", t["qty"], c["stock_qty"])]
+        for name, want, got in pairs:
+            if want == got: fields[name] += 1
+            else: wrong.append("%s %s: expected %r, got %r" % (t["sku"], name, want, got))
+    lines.append("FIELD VALUES (cleaned value compared with the planted truth, %d records with a SKU)" % len(with_sku))
+    for name, ok in fields.items():
+        lines.append("  %-9s %2d of %d correct" % (name, ok, len(with_sku)))
+    lines.append("")
+    lines.append("PLANTED PROBLEMS (planted by the generator / flagged by the cleaner on the same records)")
+    for p in PROBLEMS:
+        planted = {t["sku"] or t["page"] for t in truth if p in t["planted"].split(";")}
+        if p == "no_sku":
+            caught = {r["source_page"] for r in review}
+        else:
+            flag = "duplicate_merged" if p == "duplicate" else p
+            caught = {r["sku"] for r in clean.values() if flag in r["flags"].split(";")}
+        ok = planted == caught
+        if not ok: wrong.append("%s: planted %s, flagged %s" % (p, sorted(planted), sorted(caught)))
+        lines.append("  %-25s planted %2d  flagged %2d  %s" % (p, len(planted), len(caught), "match" if ok else "MISMATCH"))
+    extra = sorted(set(clean) - {t["sku"] for t in with_sku})
+    if extra: wrong.append("rows in the clean file that were never planted: %s" % extra)
+    if len(clean) != len(with_sku): wrong.append("clean file has %d rows, expected %d" % (len(clean), len(with_sku)))
+    lines.append("")
+    lines.append("ROW COUNT  clean file %d rows, expected %d unique SKUs; held for review %d, planted without a SKU %d" % (
+        len(clean), len(with_sku), len(review), len(truth) - len(with_sku)))
+    lines.append("")
+    lines.append("RESULT: %s" % ("ALL CHECKS PASS" if not wrong else "%d CHECK(S) FAILED" % len(wrong)))
+    lines += ["  " + w for w in wrong]
+    text = "\n".join(lines) + "\n"
+    print(text, end="")
+    if out_path: open(out_path, "w", encoding="utf-8").write(text)
+    return 1 if wrong else 0
+
+if __name__ == "__main__":
+    if len(sys.argv) < 4: sys.exit(__doc__)
+    sys.exit(main(*sys.argv[1:5]))

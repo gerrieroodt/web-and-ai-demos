@@ -1,0 +1,44 @@
+/* P9 AI short video - page-specific styles (the shared system is ../assets/upwork.css) */
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap}
+.facts{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 0;padding:0;list-style:none}
+.facts li{font-size:14px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:4px 12px;background:var(--panel)}
+.reel{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:8px}
+.clip{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column}
+.clip .frame{position:relative;background:#000;aspect-ratio:16/9}
+.clip video{display:block;width:100%;height:100%;object-fit:cover;border-radius:0;background:#000}
+.clip .play{position:absolute;inset:0;margin:auto;width:64px;height:64px;border-radius:50%;border:0;cursor:pointer;background:rgba(10,20,15,.72);color:#fff;font-size:22px;line-height:1;display:grid;place-items:center;padding-left:4px}
+.clip .play:hover,.clip .play:focus-visible{background:var(--acc);color:var(--acc-ink);outline:none}
+.clip.playing .play{display:none}
+.clip .badge{position:absolute;left:10px;top:10px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;background:rgba(10,20,15,.72);color:#fff;border-radius:6px;padding:2px 8px;pointer-events:none}
+.clip .body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:6px}
+.clip .body p{margin:0;color:var(--mute);font-size:15px}
+.clip dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:8px 0 0;font-size:13px;color:var(--mute)}
+.clip dt{font-weight:600;color:var(--ink)}.clip dd{margin:0}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.split .card ul{margin:0;padding-left:18px;color:var(--mute);font-size:15px}
+.tier .len{display:block;font-size:22px;font-weight:700;margin:2px 0 6px}
+.tier .days{font-size:13px;color:var(--mute)}
+.tier.mid{border-color:var(--acc)}
+.before{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.before figure{margin:0}.before figcaption{font-size:13px;color:var(--mute);margin-top:6px}
+.before img,.before video{display:block;width:100%;border:1px solid var(--line)}
+.brief{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.brief label{display:block;font-size:14px;font-weight:600;margin:0 0 4px}
+.brief .row{margin-bottom:12px}
+.brief input[type=text],.brief textarea,.brief select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+.brief textarea{min-height:84px;resize:vertical}
+.brief .opts{display:flex;gap:8px;flex-wrap:wrap}
+.brief .opts label{font-weight:400;border:1px solid var(--line);border-radius:999px;padding:5px 12px;cursor:pointer;margin:0;background:var(--bg)}
+.brief .opts input{position:absolute;opacity:0;pointer-events:none}
+.brief .opts label:has(input:checked){border-color:var(--acc);background:var(--soft);color:var(--acc)}
+.brief .opts label:has(input:focus-visible){outline:2px solid var(--acc)}
+.brief output{display:block;white-space:pre-wrap;font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--bg);border:1px dashed var(--line);border-radius:10px;padding:14px;min-height:220px}
+.brief .acts{display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.brief button.btn{border:0;cursor:pointer;font:inherit;font-weight:600}
+.brief .said{font-size:14px;color:var(--mute)}
+.faq details{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 18px;margin-bottom:10px}
+.faq summary{cursor:pointer;font-weight:600}
+.faq details p{margin:10px 0 0;color:var(--mute);font-size:15px}
+.small{font-size:13px;color:var(--mute)}
+@media (max-width:900px){.reel{grid-template-columns:1fr}.split,.brief,.before{grid-template-columns:1fr}}
+.hero .tag{margin-bottom:10px}

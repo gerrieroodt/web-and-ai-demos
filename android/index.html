@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Android app from a web app - Gerrie Roodt</title><meta name="description" content="Your web app wrapped into a signed Android APK, with offline start and over-the-air updates. Live installable demo on this page.">
+<link rel="icon" href="app/icons/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/upwork.css"><link rel="stylesheet" href="page.css"></head><body>
+<header class="top"><div class="wrap"><a class="brand" href="../">Gerrie Roodt <span>/ builds</span></a>
+<nav><a href="../#products">Products</a><a href="../#how">How it works</a><a href="https://www.upwork.com/freelancers/~014e9e395b6da03f6e" rel="noopener">Hire on Upwork</a></nav></div></header>
+<main class="wrap">
+
+<section class="hero"><span class="tag">Live demo below</span>
+<h1>Your web app, as an Android app people can install.</h1>
+<p>You already have a web app that works on a phone. I wrap it into a signed Android APK with its own icon, an offline start and updates over the air, so your users open it from the home screen like any other app. No rewrite in a second codebase.</p>
+<div class="cta"><a class="btn" href="https://www.upwork.com/freelancers/~014e9e395b6da03f6e" rel="noopener">Hire on Upwork</a> <a class="btn ghost" href="#demo">Try the demo</a></div></section>
+
+<section id="demo"><h2>The demo: Daymark, a habit tracker</h2>
+<p class="lead">Daymark is an invented app, built for this page. It is the kind of small web app this service starts from: plain HTML, CSS and JavaScript, no framework, data kept on the device. It runs live in the frame below, and you can install it on your own phone or computer.</p>
+<div class="demo-grid">
+  <div><div class="phone"><iframe src="app/" title="Daymark demo app, running live" loading="lazy"></iframe></div>
+  <p class="phone-cap">Running live in this page. Tap a circle to mark a habit done.</p></div>
+  <div class="side">
+    <h3>Try it</h3>
+    <ul>
+      <li><b>Use it.</b> Mark habits done, add your own, press Edit to remove one. The streaks and the ring update at once and survive a reload.</li>
+      <li><b>Install it.</b> <a href="app/">Open the demo full screen</a>. In Chrome or Edge on Android, choose <i>Install app</i> (or <i>Add to Home screen</i>) from the menu, or press the Install app button when the browser shows it.</li>
+      <li><b>Take it offline.</b> After the first load, switch on flight mode and open it again. It starts from the copy on your device.</li>
+      <li><b>Nothing leaves your device.</b> The demo makes no network calls of its own and has no accounts, analytics or trackers.</li>
+    </ul>
+    <div class="demo">
+      <h3>Is it installable? Check it yourself</h3>
+      <p class="lead" style="margin:6px 0 12px">This runs four checks in your own browser against the demo on this site: secure context, manifest and icons, service worker, and the offline copy.</p>
+      <button type="button" class="btn ghost" id="runcheck">Run the install check</button>
+      <ul class="checks" id="checks" aria-live="polite"></ul>
+    </div>
+  </div>
+</div></section>
+
+<section><h2>What was built and measured for this demo</h2>
+<div class="facts">
+  <div class="fact"><b>92 KB</b><span>The whole demo web app: 10 files, 92,369 bytes, icons included.</span></div>
+  <div class="fact"><b>110 KB</b><span>The Android APK wrapped around it: 109,686 bytes, debug build, web app bundled inside.</span></div>
+  <div class="fact"><b>0 permissions</b><span>The demo APK requests none, not even internet access. Read from the APK with Android's aapt2 tool.</span></div>
+  <div class="fact"><b>44 s</b><span>The first full Gradle build of the wrapper on my build machine, with the build tools already downloaded.</span></div>
+</div>
+<p class="note" style="margin-top:16px">How these were measured, on 3 December 2026: file sizes are byte counts of the files; the APK was built with Gradle and the Android SDK (API 35, minimum Android 8.0), its signature was checked with <code>apksigner verify</code> (APK Signature Scheme v2) and its package details and permissions were read with <code>aapt2</code>. Not measured: start-up time on a phone. The demo APK is not offered for download here, because a debug-signed file from a web page is not something you should install; the demo you can try is the installable web app above, and your own APK is built and release-signed per order.</p>
+</section>
+
+<section><h2>How a web app becomes an Android app</h2>
+<div class="flow-wrap"><svg class="flow" viewBox="0 0 1000 150" role="img" aria-label="Your web app goes into a wrapper project, is built and signed into an APK, installed on phones, and updated over the air">
+<rect x="4" y="30" width="200" height="90" rx="12"/><text x="104" y="68" text-anchor="middle" font-weight="600">Your web app</text><text class="s" x="104" y="90" text-anchor="middle">live URL or source files</text>
+<path d="M208 75h46m-8-6l8 6-8 6"/>
+<rect x="258" y="30" width="220" height="90" rx="12"/><text x="368" y="68" text-anchor="middle" font-weight="600">Android wrapper</text><text class="s" x="368" y="90" text-anchor="middle">icon, offline start, bridges</text>
+<path d="M482 75h46m-8-6l8 6-8 6"/>
+<rect class="hl" x="532" y="30" width="200" height="90" rx="12"/><text x="632" y="68" text-anchor="middle" font-weight="600">Signed APK</text><text class="s" x="632" y="90" text-anchor="middle">signed with your key</text>
+<path d="M736 75h46m-8-6l8 6-8 6"/>
+<rect x="786" y="30" width="210" height="90" rx="12"/><text x="891" y="68" text-anchor="middle" font-weight="600">On your users' phones</text><text class="s" x="891" y="90" text-anchor="middle">installs once, then updates</text>
+</svg></div>
+<div class="two" style="margin-top:16px">
+  <div class="card"><h3>The wrapper</h3><p>A small native Android project whose one screen is a WebView showing your app. It is written against Android's own framework, with no third-party libraries, which keeps the APK small and leaves nothing to go out of date.</p>
+  <ul><li>Loads your live site, or a copy of the web files bundled inside the APK so the app starts with no connection.</li><li>Bundled files are served to the WebView on a secure https origin, so features that need a secure context behave as they do on your website.</li><li>The back button, links to other sites, and rotation behave the way Android users expect.</li></ul></div>
+  <div class="card"><h3>Updates over the air</h3><p>There are two layers, and you can use either or both.</p>
+  <ul><li><b>Web content:</b> when the app shows your live site, a change on your server is in the app the next time it opens. No new APK.</li><li><b>The app itself:</b> the app reads a small version file on your own HTTPS hosting, downloads the newer APK, checks its size and SHA-256 checksum, and hands it to Android's installer. Android accepts it only if it is signed with the same key.</li><li>Apps distributed through Google Play update through Play instead, as its rules require.</li></ul></div>
+  <div class="card"><h3>Signing</h3><p>Every Android app is signed with a private key, and Android only lets an update replace an app when the key matches.</p>
+  <ul><li>A release key is generated for your app and is yours: it is handed over with the delivery, never reused for another client.</li><li>Keep a backup. If the key is lost, installed copies can never be updated in place again.</li><li>Nothing secret is compiled into the APK. An APK is a public file and is treated as one.</li></ul></div>
+  <div class="card"><h3>Native extras, when the web cannot do it</h3><p>Where a browser tab falls short, the wrapper can add a small bridge between your page and Android.</p>
+  <ul><li>Scheduled reminders and notifications.</li><li>Camera, microphone or file access with the proper Android permission prompts.</li><li>Sharing to other apps, and opening the app from a link.</li><li>Only the permissions your app needs are requested. The demo needs none.</li></ul></div>
+</div></section>
+
+<section id="tiers"><h2>Three sizes, fixed scope</h2>
+<p class="lead">Each size has a fixed scope and delivery time. Pick the one that matches what your app needs; if you are unsure, message me on Upwork with your app's link before ordering.</p>
+<div class="tiers">
+  <div class="tier"><h3>Starter</h3><p class="days">Delivery in 5 days - 1 revision round</p><p class="for">Your live web app in an installable APK.</p>
+  <ul><li>Wrapper that loads your existing, mobile-ready web app from its HTTPS address</li><li>Your app name, icon and launch colour</li><li>A clear "no connection" screen with retry</li><li>Back button and outside links handled the Android way</li><li>Release-signed APK for direct install, plus your signing key</li><li>Install guide for your users (one page)</li></ul>
+  <p class="not">Not included: offline start, self-updating APK, native features, Play Store bundle.</p></div>
+  <div class="tier mid"><h3>Standard</h3><p class="days">Delivery in 9 days - 2 revision rounds</p><p class="for">Starts offline and keeps itself up to date.</p>
+  <ul><li>Everything in Starter</li><li>Your web files bundled inside the APK, so the app opens with no connection</li><li>Over-the-air APK updates from your own hosting: version file, checksum check, one command to publish a new build</li><li>Your web app made installable from the browser too: manifest, service worker, offline page</li><li>One native extra from the list above</li><li>Build notes: how to produce and publish the next version yourself</li></ul>
+  <p class="not">Not included: Play Store bundle and listing, more than one native extra.</p></div>
+  <div class="tier"><h3>Premium</h3><p class="days">Delivery in 14 days - 3 revision rounds</p><p class="for">Ready for Google Play or a wider roll-out.</p>
+  <ul><li>Everything in Standard</li><li>Up to four native extras (reminders, camera or microphone, files, sharing, app links)</li><li>Play-ready app bundle (AAB) at the current target Android version, signed for upload</li><li>Store listing kit: icon, feature graphic, screenshots from your app, short and full description drafts</li><li>A step-by-step checklist for uploading under your own Google Play developer account</li><li>The full wrapper source project, so any Android developer can carry it on</li></ul>
+  <p class="not">Not included: your Google Play account or its fee, and Google's review decision, which is theirs.</p></div>
+</div>
+<p class="note" style="margin-top:16px">Not part of any size: building or redesigning the web app itself, server or database work, an iPhone app, and payment or sign-in systems your web app does not already have. If you need the web app built first, see the <a href="../tool/">custom web tool</a> product.</p>
+</section>
+
+<section><h2>What you send</h2>
+<div class="grid">
+  <div class="card"><h3>Your web app</h3><p>The HTTPS address, and for Standard or Premium the web files or access to the repository. It should already work well in a phone browser.</p></div>
+  <div class="card"><h3>Name and icon</h3><p>The app name as it should appear under the icon, and a square logo (SVG or a PNG of 1024 px or more). No logo yet? Say so and I will propose a simple one.</p></div>
+  <div class="card"><h3>What it must do on the phone</h3><p>Should it work offline? Does it need the camera, microphone, files or reminders? A short list is enough.</p></div>
+  <div class="card"><h3>Where it will be distributed</h3><p>Direct download from your own site, a private group of users, or Google Play. For over-the-air updates: where on your hosting the update files may live.</p></div>
+  <div class="card"><h3>A test login, if there is one</h3><p>A throw-away test account for your app, sent through Upwork messages. Never your own password or a real customer's.</p></div>
+</div></section>
+
+<section><h2>How ordering works on Upwork</h2>
+<ol class="steps">
+<li><h3>Choose a size</h3><p>Order the size that fits from my Upwork profile, or message me there first with your app's address if you want a quick check that it will wrap cleanly.</p></li>
+<li><h3>Answer the order questions</h3><p>The order form asks for the items listed above. The delivery clock starts when they are in.</p></li>
+<li><h3>Build and checks</h3><p>The wrapper is built, signed and checked: signature, package details, requested permissions, bundled files, and a run through the main screens.</p></li>
+<li><h3>Delivery and revisions</h3><p>You receive the APK, the signing key, the notes and, for Premium, the bundle and source, all through Upwork. Then the revision rounds your size includes.</p></li></ol>
+<p class="note">All contact, files and payment stay on Upwork, so your order is covered by its payment protection. This work is AI-assisted, human-reviewed: it is produced with an AI build system and checked by Gerrie Roodt before delivery.</p>
+</section>
+
+<section class="faq"><h2>Questions</h2>
+<details><summary>Do I need a Google Play account?</summary><p>Not for Starter or Standard. An APK can be installed directly: your users download it from your site and allow the install once. Google Play is optional and covered by Premium, where you upload the prepared bundle under your own developer account.</p></details>
+<details><summary>Is this the same as "Add to Home screen"?</summary><p>No, though they are related. The demo above is an installable web app: the browser installs it, with no APK. That is free of app-store steps and is included in Standard. The APK is a real Android package with its own install, permissions, native extras and update channel. Many projects ship both.</p></details>
+<details><summary>Will my web app need changes?</summary><p>Usually small ones, if any. It must be responsive and served over HTTPS. To bundle it for an offline start, its files must be able to load without the server, so pages that are generated on the server for every request stay online-only unless that part is reworked (not included).</p></details>
+<details><summary>How do users get the next version?</summary><p>If the app shows your live site, your web changes appear on the next open. For a new APK, Standard and Premium include an update channel: you publish the new build to your hosting with one command and installed apps pick it up, verify it and ask Android to install it. The first time, Android asks the user to allow installs from the app.</p></details>
+<details><summary>Why a WebView wrapper and not a Trusted Web Activity?</summary><p>A wrapper works without Google Play, can start with no connection from the first launch, and can add native extras. A Trusted Web Activity is a good fit when all you need is an existing installable web app listed on Google Play. If that is your case, tell me before ordering and I will say which route suits it.</p></details>
+<details><summary>What about iPhone?</summary><p>This product is Android only. On iPhone, the installable web app from Standard can be added to the Home Screen from Safari, which covers many needs without an App Store listing.</p></details>
+<details><summary>Who owns the result?</summary><p>You do: the APK, the signing key, and in Premium the wrapper source project. The key is created for your app alone.</p></details>
+<details><summary>Is the demo a real product?</summary><p>No. Daymark is an invented example made for this page, and it is not a client's app. The numbers on this page are measurements of this demo only.</p></details>
+</section>
+
+<div class="end note"><p><b>Have a web app that should be on Android?</b> Send its address through Upwork and say which size you are considering.</p><a class="btn" href="https://www.upwork.com/freelancers/~014e9e395b6da03f6e" rel="noopener">Hire on Upwork</a></div>
+</main>
+<footer><div class="wrap">Work is produced with an AI build system and checked by Gerrie Roodt before delivery. Orders, messages and payment go through Upwork only.</div></footer>
+<script src="page.js"></script>
+</body></html>

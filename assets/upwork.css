@@ -1,0 +1,32 @@
+/* Showcase design system - gerrieroodt.co.za/upwork/. One file, no build step, no external fonts or scripts.
+   Every demo page links this file and uses the classes below (see site/README.md). */
+:root{--bg:#f6f7f4;--panel:#fff;--ink:#14201a;--mute:#5b6a62;--line:#dfe4de;--acc:#0f7a43;--acc-ink:#fff;--soft:#e8f3ec;--warn:#9a5b00;--r:14px;--w:1120px;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1512;--panel:#161d19;--ink:#e9efea;--mute:#9aa8a0;--line:#26302a;--acc:#35c979;--acc-ink:#06130c;--soft:#15251c;--warn:#e0a84a}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--font)}
+a{color:var(--acc)}img,video{max-width:100%;height:auto;border-radius:10px}
+.wrap{max-width:var(--w);margin:0 auto;padding:0 20px}
+.top{border-bottom:1px solid var(--line);background:var(--panel)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:60px;flex-wrap:wrap}
+.brand{font-weight:700;letter-spacing:.02em;color:var(--ink);text-decoration:none}.brand span{color:var(--acc)}
+.top nav a{margin-left:18px;color:var(--mute);text-decoration:none;font-size:15px}.top nav a:hover{color:var(--ink)}
+.hero{padding:64px 0 36px}.hero h1{font-size:clamp(30px,5vw,48px);line-height:1.12;margin:0 0 14px;letter-spacing:-.02em;text-wrap:balance}
+.hero p{font-size:18px;color:var(--mute);max-width:62ch;margin:0 0 22px}
+.btn{display:inline-block;background:var(--acc);color:var(--acc-ink);padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:600}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+h2{font-size:24px;margin:44px 0 14px;letter-spacing:-.01em}h3{font-size:18px;margin:0 0 4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px;display:flex;flex-direction:column;gap:8px;text-decoration:none;color:inherit}
+a.card:hover{border-color:var(--acc)}.card p{margin:0;color:var(--mute);font-size:15px}
+.tag{display:inline-block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--acc);background:var(--soft);border-radius:6px;padding:2px 8px;align-self:flex-start}
+.tag.wait{color:var(--warn);background:transparent;border:1px solid var(--line)}
+.steps{counter-reset:s;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;padding:0;list-style:none}
+.steps li{counter-increment:s;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.steps li:before{content:counter(s);display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--soft);color:var(--acc);font-weight:700;margin-bottom:8px}
+.tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.tier{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px}.tier b{font-size:22px}.tier ul{padding-left:18px;margin:8px 0 0;color:var(--mute)}
+.note{background:var(--soft);border-radius:var(--r);padding:16px 18px;color:var(--ink);font-size:15px}
+.demo{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px;margin:16px 0}
+footer{margin-top:64px;border-top:1px solid var(--line);padding:26px 0 40px;color:var(--mute);font-size:14px}
+@media (max-width:520px){.hero{padding:40px 0 24px}.top nav a{margin-left:12px}}

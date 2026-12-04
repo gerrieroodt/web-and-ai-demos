@@ -1,0 +1,80 @@
+Website fix / speed / mobile repair: raw lab measurements for the before/after demo
+
+Measured: 2026-12-03T19:33:15.501Z (UTC), Chrome 151.0.7922.173 (headless), driven by Playwright on the build machine.
+Pages: before/index.html and after/index.html of this folder, served from the same machine by a plain static file server (no gzip or brotli, HTTP/1.0).
+Phone profile: viewport 390x844 at 3x, mobile emulation, touch.
+Throttling (Chrome DevTools protocol): network 150 ms latency, 1.6 Mbit/s down, 750 kbit/s up; CPU 4x slowdown.
+Cache disabled; a fresh browser context for every run; 5 runs per page; the report shows the median.
+Timings in ms from navigation start. bytes = sum of encodedDataLength of finished requests up to 3 s after the load event.
+tbt = sum of (long task duration - 50 ms) over all long tasks seen up to 3 s after load (not Lighthouse's TBT window).
+cls = sum of layout-shift entries without recent input. smallTargets = visible a/button/input/select elements under 24 px on screen in either direction (CSS size x screen width / layout width).
+This is a lab measurement of a demo page that was built slow on purpose. It is not a Lighthouse score and not field data. Results vary by site, hosting and device.
+
+BEFORE
+run  requests  bytes  fcp  lcp  dcl  load  tbt  cls  layoutWidth  scale  bodyFontCss  links  smallTargets  hscroll  viewportMeta
+1    23  8436376  7364  40764  7401  40798.6  1689  0.034  1200  0.325  13  18  18  False  False
+2    23  8436376  6528  40812  6606.1  40835.5  1021  0.034  1200  0.325  13  18  18  False  False
+3    23  8436376  6968  40672  6970.5  40745.3  1554  0.034  1200  0.325  13  18  18  False  False
+4    23  8436376  6644  41092  6611.6  41114  1203  0.034  1200  0.325  13  18  18  False  False
+5    23  8436376  6824  40720  6789.1  40728.4  1234  0.034  1200  0.325  13  18  18  False  False
+median  dcl=6789.1  load=40798.6  fcp=6824  lcp=40764  cls=0.034  tbt=1234  long=1453  bytes=8436376  requests=23
+
+console errors: 0, failed requests: 0
+
+AFTER
+run  requests  bytes  fcp  lcp  dcl  load  tbt  cls  layoutWidth  scale  bodyFontCss  links  smallTargets  hscroll  viewportMeta
+1    5  42179  284  468  263.7  449.1  0  0  390  1  17  7  0  False  True
+2    5  42179  272  512  262.6  532.4  0  0  390  1  17  7  0  False  True
+3    5  42179  224  544  196.1  514.9  0  0  390  1  17  7  0  False  True
+4    5  42179  268  532  249.9  534.1  0  0  390  1  17  7  0  False  True
+5    5  42179  340  480  341.6  455.7  0  0  390  1  17  7  0  False  True
+median  dcl=262.6  load=514.9  fcp=272  lcp=512  cls=0  tbt=0  long=0  bytes=42179  requests=5
+
+console errors: 0, failed requests: 0
+
+The script (as run, except that the two machine-specific paths to Playwright and Chrome are replaced by the generic form):
+
+// measure.js BASEURL RUNS OUTDIR  - phone-profile lab measurement of fix/before/ and fix/after/
+const path=require('path'),os=require('os'),fs=require('fs');
+const {chromium}=require('playwright-core');
+const base=process.argv[2],RUNS=+process.argv[3]||5,out=process.argv[4];
+const NET={offline:false,latency:150,downloadThroughput:1.6*1024*1024/8,uploadThroughput:750*1024/8};
+const med=a=>{const s=[...a].sort((x,y)=>x-y);return s[Math.floor(s.length/2)]};
+async function run(browser,which,shot){
+  const ctx=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:3,isMobile:true,hasTouch:true,
+    userAgent:'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36'});
+  const page=await ctx.newPage();const cdp=await ctx.newCDPSession(page);
+  await cdp.send('Network.enable');await cdp.send('Network.setCacheDisabled',{cacheDisabled:true});
+  await cdp.send('Network.emulateNetworkConditions',NET);await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});
+  let bytes=0,reqs=0,failed=[],errs=[];
+  cdp.on('Network.requestWillBeSent',()=>reqs++);cdp.on('Network.loadingFinished',e=>bytes+=e.encodedDataLength);
+  cdp.on('Network.loadingFailed',e=>failed.push(e.errorText));
+  page.on('console',m=>{if(m.type()==='error')errs.push(m.text())});page.on('pageerror',e=>errs.push(String(e)));
+  await page.addInitScript(()=>{window.__m={cls:0,lcp:0,fcp:0,long:0,tbt:0};
+    new PerformanceObserver(l=>{for(const e of l.getEntries())if(!e.hadRecentInput)__m.cls+=e.value}).observe({type:'layout-shift',buffered:true});
+    new PerformanceObserver(l=>{for(const e of l.getEntries())__m.lcp=e.startTime}).observe({type:'largest-contentful-paint',buffered:true});
+    new PerformanceObserver(l=>{for(const e of l.getEntries())if(e.name==='first-contentful-paint')__m.fcp=e.startTime}).observe({type:'paint',buffered:true});
+    new PerformanceObserver(l=>{for(const e of l.getEntries()){__m.long+=e.duration;__m.tbt+=Math.max(0,e.duration-50)}}).observe({type:'longtask',buffered:true});});
+  await page.goto(base+which+'/',{waitUntil:'load',timeout:240000});
+  await page.waitForTimeout(3000);
+  const r=await page.evaluate(()=>{const n=performance.getEntriesByType('navigation')[0];const f=screen.width/window.innerWidth;
+    const els=[...document.querySelectorAll('a,button,input,select')].filter(e=>e.getClientRects().length);
+    const small=els.filter(e=>{const b=e.getBoundingClientRect();return b.width*f<24||b.height*f<24}).length;
+    return {dcl:n.domContentLoadedEventEnd,load:n.loadEventEnd,fcp:__m.fcp,lcp:__m.lcp,cls:__m.cls,tbt:__m.tbt,long:__m.long,
+      layoutWidth:window.innerWidth,screenWidth:screen.width,scale:f,bodyFontCss:parseFloat(getComputedStyle(document.body).fontSize),
+      hscroll:document.documentElement.scrollWidth>window.innerWidth,docScrollWidth:document.documentElement.scrollWidth,
+      links:els.length,smallTargets:small,domNodes:document.getElementsByTagName('*').length,
+      viewportMeta:!!document.querySelector('meta[name=viewport]')}});
+  r.bytes=bytes;r.requests=reqs;r.failed=failed;r.errors=errs;
+  if(shot)await page.screenshot({path:shot,scale:'css'});
+  await ctx.close();return r;
+}
+(async()=>{
+  const browser=await chromium.launch({channel:'chrome',headless:true});
+  const res={when:new Date().toISOString(),chrome:browser.version(),runs:RUNS,profile:{viewport:'390x844 @3x, mobile emulation',net:'150 ms latency, 1.6 Mbit/s down, 750 kbit/s up',cpu:'4x slowdown',cache:'disabled, fresh browser context per run'},pages:{}};
+  for(const w of ['before','after']){const rs=[];
+    for(let i=0;i<RUNS;i++){rs.push(await run(browser,w,i===RUNS-1?path.join(out,w+'-phone.png'):null));console.error(w,i,JSON.stringify(rs[i]))}
+    const m={};for(const k of ['dcl','load','fcp','lcp','cls','tbt','long','bytes','requests'])m[k]=med(rs.map(r=>r[k]));
+    res.pages[w]={median:m,runs:rs};}
+  await browser.close();fs.writeFileSync(path.join(out,'results.json'),JSON.stringify(res,null,1));console.log(JSON.stringify(Object.fromEntries(Object.entries(res.pages).map(([k,v])=>[k,v.median]))));
+})().catch(e=>{console.error(e);process.exit(1)});

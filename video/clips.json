@@ -1,0 +1,119 @@
+{
+  "product": "P9 AI short video / promo clip",
+  "model": "Wan 2.2 (kit ai_gen/kits/wan22: TI2V-5B 1280x704, I2V-A14B 832x480)",
+  "licence": "Apache-2.0",
+  "licence_source": "docs/LICENCES.md, A2 licence table: P9 row, SELLABLE NOW",
+  "subject": "A fictional generic product: a plain reusable coffee cup, invented for the demo. No client name, logo or site, no reviews and no numbers.",
+  "rules": {
+    "shot_max_seconds": 5,
+    "shot_max_note": "5 s is the measured single-run length of the model; every shot is rendered as its own run and cut together",
+    "demos_are_original": "no client name, logo or site is shown; no invented reviews or numbers"
+  },
+  "clips": [
+    {
+      "id": "p9-15",
+      "seconds": 15,
+      "file": "p9_15s.mp4",
+      "shots": [
+        {
+          "prompt": "Macro shot of a plain matte reusable coffee cup standing on a light wooden table, soft window light, shallow depth of field, slow push in",
+          "seconds": 5
+        },
+        {
+          "prompt": "Close-up of two hands lifting the lid off the reusable cup, steam rising, warm neutral background, gentle camera tilt up",
+          "seconds": 5
+        },
+        {
+          "prompt": "Wide shot of the reusable cup with a folded paper sleeve on a cafe counter, slow orbit to the right, clean minimal set, soft daylight",
+          "seconds": 5
+        }
+      ]
+    },
+    {
+      "id": "p9-30",
+      "seconds": 30,
+      "file": "p9_30s.mp4",
+      "shots": [
+        {
+          "prompt": "Wide establishing shot of a plain reusable coffee cup on an empty cafe counter, morning light from the left, static camera, calm and uncluttered",
+          "seconds": 5
+        },
+        {
+          "prompt": "Extreme macro travelling slowly along the matte surface of the cup, showing the seam and the lid edge, shallow focus, soft neutral backdrop",
+          "seconds": 5
+        },
+        {
+          "prompt": "Medium shot of a hand picking the reusable cup up from the counter and holding it steady, natural daylight, slow subtle camera drift",
+          "seconds": 5
+        },
+        {
+          "prompt": "Close-up of the lid being screwed closed, steam curling out of the vent, dark warm background, slow motion feel",
+          "seconds": 5
+        },
+        {
+          "prompt": "Overhead shot of the reusable cup beside a closed notebook and a pen on a desk, soft daylight, slow gentle rotation of the cup",
+          "seconds": 5
+        },
+        {
+          "prompt": "Hero shot of the reusable cup centred on a plain pale backdrop, camera pulls back slowly to a full product framing, soft even light",
+          "seconds": 5
+        }
+      ]
+    },
+    {
+      "id": "p9-60",
+      "seconds": 60,
+      "file": "p9_60s.mp4",
+      "shots": [
+        {
+          "prompt": "Wide establishing shot of a plain reusable coffee cup standing alone on a wooden table, soft morning light, static camera, quiet minimal room",
+          "seconds": 5
+        },
+        {
+          "prompt": "Macro shot travelling along the matte body of the cup, catching the lid edge and the seam, shallow depth of field, neutral pale backdrop",
+          "seconds": 5
+        },
+        {
+          "prompt": "Close-up of hot water being poured into the cup from a kettle, slow motion, steam rising, warm side light",
+          "seconds": 5
+        },
+        {
+          "prompt": "Close-up of the lid being screwed onto the cup, hands steady, dark warm background, gentle camera tilt following the lid",
+          "seconds": 5
+        },
+        {
+          "prompt": "Medium shot of a hand lifting the cup and taking a sip, then lowering it back to the table, natural daylight, no faces in frame",
+          "seconds": 5
+        },
+        {
+          "prompt": "Overhead flat lay of the cup, a folded paper sleeve and a closed notebook on a light desk, slow gentle drift of the camera",
+          "seconds": 5
+        },
+        {
+          "prompt": "Detail shot of the paper sleeve being slid down onto the cup, texture of the sleeve visible, soft neutral backdrop, slow push in",
+          "seconds": 5
+        },
+        {
+          "prompt": "The cup standing on a cafe counter with a folded napkin beside it, slow orbit to the left, clean minimal set, soft daylight",
+          "seconds": 5
+        },
+        {
+          "prompt": "Outdoor shot of the cup on a wooden bench, low evening backlight, shallow focus, faint steam, calm and uncluttered",
+          "seconds": 5
+        },
+        {
+          "prompt": "Slow motion close-up of steam curling from the open cup against a dark background, single soft key light, static camera",
+          "seconds": 5
+        },
+        {
+          "prompt": "The cup placed into a plain canvas tote bag beside a notebook, hands steady, daylight, medium shot with slow camera drift",
+          "seconds": 5
+        },
+        {
+          "prompt": "Final hero shot of the reusable cup centred on a plain pale backdrop, turntable rotation to a full product framing, soft even light, held to the end",
+          "seconds": 5
+        }
+      ]
+    }
+  ]
+}

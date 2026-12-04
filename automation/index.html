@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Automation, scraping and data clean-up - Gerrie Roodt</title><meta name="description" content="A script that collects your data, cleans it and reports on it. See a real sample run: the messy source, the clean file, the report, the log and the code.">
+<link rel="icon" href="data:,"><link rel="stylesheet" href="../assets/upwork.css"><link rel="stylesheet" href="automation.css"></head><body>
+<header class="top"><div class="wrap"><a class="brand" href="../">Gerrie Roodt <span>/ builds</span></a>
+<nav><a href="../#products">Products</a><a href="../#how">How it works</a><a href="https://www.upwork.com/freelancers/~014e9e395b6da03f6e" rel="noopener">Hire on Upwork</a></nav></div></header>
+<main class="wrap">
+<section class="hero"><span class="tag">Real sample run on this page</span>
+<h1>Automation, scraping and data clean-up</h1>
+<p>You have data stuck on web pages, in exports or in a spreadsheet nobody trusts. You get a script that collects it, cleans it by rules you agreed to, and hands back one tidy file with a report that says exactly what was changed and what still needs a person.</p>
+<a class="btn" href="https://www.upwork.com/freelancers/~014e9e395b6da03f6e" rel="noopener">Order on Upwork</a> <a class="btn ghost" href="#demo">See the sample run</a></section>
+
+<section aria-label="Sample run in numbers">
+<div class="stats" id="stats">
+<div><b data-k="pages_requested">&ndash;</b><span>pages requested</span></div>
+<div><b data-k="product_records">&ndash;</b><span>records extracted</span></div>
+<div><b data-k="duplicates_merged">&ndash;</b><span>duplicates merged</span></div>
+<div><b data-k="clean_rows">&ndash;</b><span>clean rows delivered</span></div>
+<div><b data-k="held_for_review">&ndash;</b><span>rows held for a person</span></div>
+<div><b data-k="seconds">&ndash;</b><span>seconds, start to finish</span></div>
+</div>
+<p class="fine" id="stats-src">These figures are read live from the sample run's own <a href="output/run_summary.txt">run_summary.txt</a>. The run crawled a small invented catalogue on a local test server with a 0.2 s pause between requests, so the time is not a speed claim for any real site.</p>
+</section>
+
+<section><h2>What you get</h2>
+<div class="grid">
+<div class="card"><span class="tag">Collect</span><h3>A crawler that behaves</h3><p>Follows listing pages and pagination to every record. Reads robots.txt first, stays on the site you named, pauses between requests and logs every page it touched or skipped.</p></div>
+<div class="card"><span class="tag">Clean</span><h3>Rules, not guesses</h3><p>Duplicates merged, dates in one format, currencies and units converted, spellings matched to your list. Anything the script cannot be sure of is left blank and flagged, never invented.</p></div>
+<div class="card"><span class="tag">Report</span><h3>Proof of what changed</h3><p>A clean CSV, a second file with the rows held for review, an HTML summary and the full run log. Every changed value carries a flag on its row.</p></div>
+</div></section>
+
+<section id="demo"><h2>The sample run</h2>
+<p>The job: a trade catalogue of 56 products is spread over category pages, two page templates and a clearance section, and whoever typed it in was not consistent. The business, <strong>Quillback &amp; Fern Trading Co.</strong>, is invented for this demo, and the mess was planted on purpose so the result can be checked.</p>
+<ol class="flow">
+<li><b>1. The source site</b><span>75 small pages with three currencies, weights in kilograms, grams, pounds and ounces, seven date formats, repeated SKUs and missing fields.</span><a href="source-site/index.html">Open the messy catalogue</a></li>
+<li><b>2. The script</b><span>One Python file, standard library only. No paid services and nothing to install.</span><a href="#code">Read the source</a></li>
+<li><b>3. The clean file</b><span>One row per product, prices in one currency, weights in grams, dates as YYYY-MM-DD.</span><a href="output/clean_catalogue.csv.txt" download="clean_catalogue.csv">Download the CSV</a></li>
+<li><b>4. The report</b><span>What was fixed, what is still open, and the pages that failed.</span><a href="output/report.html">Open the report</a></li>
+</ol>
+
+<div class="demo viewer" id="viewer">
+<div class="tabs" role="tablist" aria-label="Which file to show">
+<button role="tab" aria-selected="false" data-tab="raw">Before: as scraped <i id="n-raw"></i></button>
+<button role="tab" aria-selected="true" data-tab="clean">After: clean file <i id="n-clean"></i></button>
+<button role="tab" aria-selected="false" data-tab="review">Held for review <i id="n-review"></i></button>
+</div>
+<div class="tools">
+<label class="search"><span>Search</span><input id="q" type="search" placeholder="kettle, QF-1004, Tarnlight" autocomplete="off"></label>
+<div class="chips" id="chips" aria-label="Filter the clean file"></div>
+</div>
+<p class="fine" id="count" aria-live="polite">Loading the files of the run&hellip;</p>
+<div class="scroll" tabindex="0" aria-label="Data table, scrolls sideways"><table class="data" id="grid"></table></div>
+<noscript><p class="note">The table needs JavaScript. The files themselves are plain text: <a href="output/raw_records.csv.txt">raw records</a>, <a href="output/clean_catalogue.csv.txt">clean catalogue</a>, <a href="output/needs_review.csv.txt">held for review</a>.</p></noscript>
+<p class="files">Files of this run:
+<a href="output/raw_records.csv.txt" download="raw_records.csv">raw_records.csv</a>
+<a href="output/clean_catalogue.csv.txt" download="clean_catalogue.csv">clean_catalogue.csv</a>
+<a href="output/needs_review.csv.txt" download="needs_review.csv">needs_review.csv</a>
+<a href="output/report.html">report.html</a>
+<a href="output/run_log.txt">run_log.txt</a></p>
+</div>
+
+<h3 class="sub">The summary report the script wrote</h3>
+<p class="fine">This is the delivered file, shown as it is. <a href="output/report.html">Open it on its own page.</a></p>
+<iframe class="report" src="output/report.html" title="HTML summary report written by the script" loading="lazy"></iframe>
+
+<h3 class="sub">The run log</h3>
+<p class="fine">Every request, skip, failure and merge, with timings. One link on the site is broken on purpose, one points to another site and one folder is closed by robots.txt: look for FAIL and SKIP.</p>
+<pre class="code" id="log" tabindex="0">Loading run_log.txt&hellip;</pre>
+</section>
+
+<section id="checked"><h2>Checked, not assumed</h2>
+<p>The generator that built the messy catalogue also wrote down the truth of every record. A separate checker, which shares no code with the cleaner, compared the two after the run. This is its output:</p>
+<pre class="code short" id="verify" tabindex="0">Loading verification.txt&hellip;</pre>
+<p class="fine">The same checker failed the first draft of the script: dates written like 22-Nov-26 were being rejected. The rule was fixed and the run repeated before anything was published. Files: <a href="output/planted_truth.csv.txt" download="planted_truth.csv">planted_truth.csv</a>, <a href="verify_run.txt">verify_run.py</a>, <a href="source-site-generator.txt">source-site-generator.py</a>.</p>
+</section>
+
+<section id="code"><h2>The script</h2>
+<p>This is the exact file that produced the run above, published as text. The block at the top (currencies, rates, date convention, brand list, field labels) is the part that changes from job to job, and it is agreed with you before the first run.</p>
+<details class="src" id="src"><summary>Show catalogue_cleaner.py <span id="src-n"></span></summary><pre class="code" id="source" tabindex="0">Loading&hellip;</pre></details>
+<p class="files"><a href="catalogue_cleaner.txt" download="catalogue_cleaner.py">Download catalogue_cleaner.py</a></p>
+</section>
+
+<section id="sizes"><h2>Three sizes</h2>
+<div class="tiers">
+<div class="tier"><span class="tag">Starter</span><h3>One source, one clean file</h3><p class="days">Delivery in 2 days</p><ul>
+<li>One website section or one file (CSV, Excel, JSON)</li>
+<li>Clean-up rules for the fields you name: duplicates, dates, numbers, spellings</li>
+<li>Clean CSV, a needs-review file and the run log</li>
+<li>The script itself, with run instructions</li>
+<li>1 revision round</li></ul>
+<p class="not">Not included: scheduling, more than one source, a summary report.</p></div>
+<div class="tier"><span class="tag">Standard</span><h3>A crawl with a report</h3><p class="days">Delivery in 4 days</p><ul>
+<li>Up to three sources, or one site with categories, pagination and detail pages</li>
+<li>Everything in Starter, plus currency and unit conversion and merge rules between sources</li>
+<li>HTML summary report like the one on this page</li>
+<li>Settings in one config block, so you can re-run it yourself</li>
+<li>2 revision rounds</li></ul>
+<p class="not">Not included: scheduling, writing into your database or sheet.</p></div>
+<div class="tier"><span class="tag">Premium</span><h3>A pipeline that keeps running</h3><p class="days">Delivery in 7 days</p><ul>
+<li>Several sources merged into one dataset</li>
+<li>Everything in Standard, plus a what-changed-since-last-run report</li>
+<li>Output into your Google Sheet, Excel file or database</li>
+<li>Set up to run on a schedule on your server or computer, with a handover document</li>
+<li>3 revision rounds</li></ul>
+<p class="not">Not included: hosting costs, ongoing monitoring after handover.</p></div>
+</div>
+<p class="note">Never included, in any size: getting past logins, paywalls or CAPTCHAs, sites whose terms forbid automated collection, and collecting personal data about private people. If a job needs one of these I will say so before you order.</p>
+</section>
+
+<section id="send"><h2>What you send</h2>
+<div class="grid four">
+<div class="card"><h3>The source</h3><p>The address of the site and the section you need, or the files themselves. If the site needs your own account, we talk about it first.</p></div>
+<div class="card"><h3>The columns you want</h3><p>A list of fields, or a few example rows of how the finished file should look.</p></div>
+<div class="card"><h3>Your rules</h3><p>Which currency and units to end up in, which date format, which record wins when two disagree. Not sure? I propose the rules and you approve them.</p></div>
+<div class="card"><h3>Where it should land</h3><p>CSV or Excel by default. For Premium: the sheet or database, and where the script will run.</p></div>
+</div></section>
+
+<section id="order"><h2>How ordering works</h2>
+<ol class="steps">
+<li><h3>Order on Upwork</h3><p>Pick the size. The order form asks for the source, the columns and your rules.</p></li>
+<li><h3>Rules confirmed</h3><p>You get the config in plain words before the first full run, so there are no surprises in the data.</p></li>
+<li><h3>Run and check</h3><p>The script is built with an AI build system, run for real, and the output is reviewed by a person against the source.</p></li>
+<li><h3>Delivery</h3><p>Clean file, review file, report, log and the script, delivered through Upwork with the revision rounds of your size.</p></li>
+</ol>
+<p class="note">All messages, files and payment stay on Upwork, so your order is covered by its payment protection. <a href="https://www.upwork.com/freelancers/~014e9e395b6da03f6e" rel="noopener">Open my Upwork profile</a></p>
+</section>
+
+<section id="faq"><h2>Questions</h2>
+<details class="faq"><summary>Is scraping a website allowed?</summary><p>It depends on the site and the data. Public product, price and listing data is commonly collected, but every site has its own terms. I read the site's robots.txt and terms before starting, keep the request rate low, and will turn a job down if the site forbids it or the data is personal.</p></details>
+<details class="faq"><summary>My data is in spreadsheets, not on a website. Does this still fit?</summary><p>Yes. The crawl is only the collecting step. Clean-up of exports, CSV and Excel files uses the same rules, flags and report.</p></details>
+<details class="faq"><summary>What happens to values the script cannot read?</summary><p>They are left blank and flagged on the row, and counted in the report. In the sample run a weight written as just 740, with no unit, was not guessed: it is in the report as an open question.</p></details>
+<details class="faq"><summary>What if the website changes later?</summary><p>A script reads the page structure it was built for. If the site is redesigned the script needs an update, which is a small new order. The log makes this easy to spot: field counts drop and unknown labels are reported.</p></details>
+<details class="faq"><summary>Do I need to install anything?</summary><p>Python 3, which is free. The sample script uses nothing beyond what ships with Python. Larger jobs may use well-known free libraries, and I name them in the handover.</p></details>
+<details class="faq"><summary>Is this made with AI?</summary><p>Yes, and checked by a person. The work is AI-assisted and human-reviewed: an AI build system writes and tests the script, and I review the code and compare the output with the source before delivery.</p></details>
+<details class="faq"><summary>Who owns the script?</summary><p>You do. You receive the full source and may run, change and keep it.</p></details>
+</section>
+
+<p class="note">AI-assisted, human-reviewed. The demo business, its products, prices and dates are invented; no real company's site was crawled for this page.</p>
+</main>
+<footer><div class="wrap">Work is produced with an AI build system and checked by Gerrie Roodt before delivery. Orders, messages and payment go through Upwork only.</div></footer>
+<script src="automation.js"></script>
+</body></html>

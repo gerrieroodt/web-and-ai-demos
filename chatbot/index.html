@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI chatbot on your own content - Gerrie Roodt</title><meta name="description" content="A chat widget for your site that answers from your own pages and documents, shows its source, and says so when it does not know. Live demo on this page.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 rx=%274%27 fill=%27%230f7a43%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/upwork.css"><link rel="stylesheet" href="chatbot.css"></head><body>
+<header class="top"><div class="wrap"><a class="brand" href="../">Gerrie Roodt <span>/ builds</span></a>
+<nav><a href="../#products">Products</a><a href="../#how">How it works</a><a href="https://www.upwork.com/freelancers/~014e9e395b6da03f6e" rel="noopener">Hire on Upwork</a></nav></div></header>
+<main class="wrap">
+
+<section class="hero"><span class="tag">AI built into your business</span>
+<h1>A chatbot that answers from your own content.</h1>
+<p>A chat widget for your website that reads your pages and documents, answers visitors in plain language, shows where each answer came from, and says "I don't know" instead of making something up.</p>
+<a class="btn" href="https://www.upwork.com/freelancers/~014e9e395b6da03f6e" rel="noopener">Order on Upwork</a> <a class="btn ghost" href="#demo">Try the live demo</a></section>
+
+<section id="demo"><h2>Live demo: ask the pottery studio</h2>
+<p class="lede">Fernhollow Pottery Studio is a business invented for this demo. Its content is 22 short passages from 6 made-up sources. Type a question or use a button. Then try something the studio could not know.</p>
+<div class="cb-demo">
+  <div class="cb-panel">
+    <div class="cb-head">
+      <svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="19" fill="var(--soft)"/><path d="M11 13h16l-2 4c2 2 3 4 3 6 0 4-4 6-9 6s-9-2-9-6c0-2 1-4 3-6z" fill="var(--acc)"/><path d="M13 13c0-2 3-3 6-3s6 1 6 3" fill="none" stroke="var(--acc)" stroke-width="2"/></svg>
+      <div><b>Fernhollow Pottery Studio</b><small>Studio assistant</small></div>
+      <span class="tag wait">Invented demo business</span>
+    </div>
+    <div class="cb-log" id="cb-log" role="log" aria-live="polite" aria-label="Conversation"></div>
+    <div class="cb-chips" id="cb-chips" aria-label="Suggested questions"></div>
+    <form class="cb-form" id="cb-form" autocomplete="off">
+      <label class="cb-label" for="cb-input">Your question</label>
+      <input id="cb-input" name="q" type="text" maxlength="300" placeholder="Ask about classes, booking, firing..." enterkeyhint="send">
+      <button type="submit">Ask</button>
+    </form>
+  </div>
+  <div class="cb-panel">
+    <div class="cb-kbhead"><b>What the assistant has read</b><small id="cb-count">22 passages from 6 sources</small></div>
+    <div class="cb-kb" id="cb-kb"></div>
+  </div>
+</div>
+<noscript><p class="note">The demo needs JavaScript. The rest of this page works without it.</p></noscript>
+<p class="note"><b>What this public demo is, exactly.</b> It runs retrieval only, in your browser: a BM25 keyword ranking written in plain JavaScript picks the best-matching passage and shows it word for word with its source. There is no language model behind it, nothing you type leaves your device, and nothing is stored. A build for a client connects a language model (the Claude API, or the model you choose) to the same kind of retrieval, so the answer is written as a reply to the actual question, understands other phrasings and follow-up questions, and still cites the passage it used.</p>
+</section>
+
+<section><h2>How the demo scored</h2>
+<p class="lede">After the matching rules were fixed, 22 new questions that were not used to set them were run against the same engine and knowledge base as this page (a Node.js test, 3 December 2026).</p>
+<div class="tablewrap"><table class="results">
+<thead><tr><th>Question type</th><th>Asked</th><th>Right passage</th><th>"I don't know"</th><th>Wrong passage</th></tr></thead>
+<tbody>
+<tr><td>Answer is in the studio's content</td><td>16</td><td>12</td><td>4</td><td>0</td></tr>
+<tr><td>Off-topic (a swimming pool, the price of bitcoin, a flight to Paris ...)</td><td>6</td><td>-</td><td>6</td><td>0</td></tr>
+</tbody></table></div>
+<p class="lede">The 4 misses were questions worded unlike the source text ("is there an age limit", "which nights is the beginner course"). The widget declined them instead of guessing. Closing that gap is the job of the language model in a client build: this demo was not tested with one.</p>
+</section>
+
+<section><h2>What you get</h2>
+<div class="four">
+<div class="card"><h3>Answers from your content only</h3><p>The assistant is given the passages found for each question and is instructed to answer from them, not from general knowledge.</p></div>
+<div class="card"><h3>A source on every answer</h3><p>Each reply names the page or document it came from, so a visitor, or you, can check it.</p></div>
+<div class="card"><h3>An honest "I don't know"</h3><p>When nothing in your content fits, the widget says so and points to your contact page or a person.</p></div>
+<div class="card"><h3>One script tag to install</h3><p>The widget is a small script added to your site. It is styled to your colours and works on phones.</p></div>
+</div></section>
+
+<section id="tiers"><h2>Three sizes</h2>
+<p class="lede">Each size is a fixed scope with a delivery time. The current price for each is on the Upwork listing.</p>
+<div class="tiers">
+<div class="tier"><h3>Starter</h3><span class="days">Delivery in 4 days</span>
+<p class="fit">One site, one content set.</p>
+<ul><li>Chat widget for one website</li><li>Content from your site's pages or one set of documents</li><li>One language model connected through your own API account</li><li>Answers with a source, and an "I don't know" fallback</li><li>Widget in your colours, phone-ready</li><li>1 revision round</li></ul>
+<p class="not">Not included: conversation log, PDF or spreadsheet parsing, connections to other systems.</p></div>
+<div class="tier"><h3>Standard</h3><span class="days">Delivery in 7 days</span>
+<p class="fit">For a site whose content changes.</p>
+<ul><li>Everything in Starter</li><li>Pages plus documents (PDF, Word, text)</li><li>A re-index script, so new content is picked up without a rebuild</li><li>Conversation log and a list of questions that went unanswered</li><li>Hand-over to your contact page or a person when the assistant cannot help</li><li>A test set of your own questions, run before delivery, with the results</li><li>2 revision rounds</li></ul>
+<p class="not">Not included: admin screen, more than one language, connections to other systems.</p></div>
+<div class="tier"><h3>Premium</h3><span class="days">Delivery in 12 days</span>
+<p class="fit">An assistant wired into how you work.</p>
+<ul><li>Everything in Standard</li><li>Several content sources kept apart (for example public pages and a staff handbook)</li><li>A small admin page to add, edit and remove content</li><li>More than one language</li><li>One connection to a system you use (for example a help desk, a booking tool or a CRM)</li><li>Written hand-over notes for your developer</li><li>3 revision rounds</li></ul>
+<p class="not">Not included: voice, a native phone app, ongoing content writing.</p></div>
+</div></section>
+
+<section><h2>What you send</h2>
+<div class="two">
+<div class="card"><h3>Your content</h3><ul><li>The address of your site, or the documents themselves</li><li>Which parts the assistant may use and which it must leave alone</li><li>10 to 20 questions your visitors really ask, if you have them</li></ul></div>
+<div class="card"><h3>Your set-up</h3><ul><li>Where the widget goes: the site and who can add a script to it</li><li>Your choice of language model, or ask for a recommendation</li><li>An API key from your own account with that provider, shared through Upwork's secure message, and removed from my side at delivery</li><li>Your colours, a logo and the tone you want</li></ul></div>
+</div></section>
+
+<section><h2>How ordering works</h2><ol class="steps">
+<li><h3>Pick a size</h3><p>Choose Starter, Standard or Premium on the Upwork listing. Not sure which? Send a message on Upwork first.</p></li>
+<li><h3>Send your content</h3><p>The order form asks for the items in "What you send". Work starts when they are in.</p></li>
+<li><h3>Build and check</h3><p>The assistant is built, then tested with real questions, including ones it must refuse, in a browser on desktop and phone.</p></li>
+<li><h3>Delivery and revisions</h3><p>You get the working widget, the install line, and the files. Changes go through the revision rounds of your size.</p></li></ol>
+<p class="note">All contact, files and payment stay on Upwork, so your order is covered by its payment protection.</p></section>
+
+<section class="faq"><h2>Questions</h2>
+<details><summary>Will it make things up?</summary><p>The design works against it: the model only sees passages found in your content, is told to answer from those alone, and has a fallback for when nothing fits. No language model can be promised to be right every time, which is why every answer carries its source and why the build is tested with your questions before delivery.</p></details>
+<details><summary>Who pays for the language model?</summary><p>You do, directly to the provider, through your own account. That way you own the account, see the usage, and can switch it off at any time. The running cost depends on how many questions your visitors ask and on the model chosen.</p></details>
+<details><summary>Which language model do you use?</summary><p>Claude through the Claude API by default. If you already work with another provider, or need a model that runs on your own server, say so in the order and the build uses that.</p></details>
+<details><summary>Where does my content go?</summary><p>It is processed to build the index, and the index is delivered with the widget. For each question, the passages that match are sent to the language model provider you chose, under your account and its terms. If some content must never leave your server, tell me before ordering.</p></details>
+<details><summary>What happens when my content changes?</summary><p>In Starter, a change means a small rebuild, which you can order as a revision. Standard and Premium include a re-index script or an admin page so that you can do it yourself.</p></details>
+<details><summary>Does it work on my platform?</summary><p>The widget is one script tag, so it fits any site where you can add a script: hand-built sites, WordPress and most site builders. The part that talks to the language model needs somewhere to run (a small PHP or Python endpoint); if your hosting cannot do that, ask on Upwork before ordering.</p></details>
+<details><summary>Is the work done by AI?</summary><p>It is AI-assisted, human-reviewed. An AI build system does much of the building and testing, and Gerrie Roodt checks the result before it is delivered.</p></details>
+</section>
+
+<section class="cta note"><p><b>Ready, or have a question first?</b> Orders and messages go through Upwork only.</p><a class="btn" href="https://www.upwork.com/freelancers/~014e9e395b6da03f6e" rel="noopener">Order on Upwork</a></section>
+</main>
+<footer><div class="wrap">Work is produced with an AI build system and checked by Gerrie Roodt before delivery. Orders, messages and payment go through Upwork only. Fernhollow Pottery Studio is an invented demo business.</div></footer>
+<script src="kb.js"></script><script src="chat.js"></script>
+</body></html>

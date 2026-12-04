@@ -1,0 +1,243 @@
+#!/usr/bin/env python3
+"""Builds the invented demo catalogue that catalogue_cleaner crawls.
+
+Usage:  python3 source-site-generator.txt <out_dir> [<truth.csv>]
+
+"Quillback & Fern Trading Co." does not exist. Every product, brand, price and date below is
+made up for this demo. The mess is planted ON PURPOSE and deterministically (no randomness), and
+the truth of every record is written to <truth.csv> so that verify_run can check the cleaner's
+output against what was really planted. Standard library only.
+"""
+import csv, datetime as dt, html, os, sys
+
+SHOP = "Quillback & Fern Trading Co."
+BRANDS = ["Brackenfold", "Tarnlight", "Ossa & Pine", "Quillhaven"]
+BRAND_MESS = {
+    "Brackenfold": ["Brackenfold", "BRACKENFOLD", "Bracken Fold", "brackenfold ltd."],
+    "Tarnlight": ["Tarnlight", "Tarn-Light", "TARNLIGHT", "Tarnlight Co."],
+    "Ossa & Pine": ["Ossa & Pine", "Ossa and Pine", "OSSA & PINE", "Ossa &amp; Pine"],
+    "Quillhaven": ["Quillhaven", "quillhaven", "Quill Haven", "Quillhaven Inc"],
+}
+CATS = [
+    ("cookware", "Stoves & Cookware", [
+        "Trail Kettle 1.2 L", "Nesting Pot Set", "Folding Twig Stove", "Titanium Mug 450 ml",
+        "Windshield Panel", "Camp Skillet 20 cm", "Spork Trio", "Pour-Over Coffee Dripper",
+        "Canister Stand", "Cutting Board & Knife Set", "Collapsible Bowl Pair", "Spice Tin Set",
+        "Long-Handle Spoon", "Enamel Plate 24 cm"]),
+    ("shelter", "Shelter & Sleep", [
+        "Two-Person Ridge Tent", "Solo Bivvy Shelter", "Tarp 3 m x 3 m", "Groundsheet Footprint",
+        "Three-Season Sleeping Bag", "Inflatable Sleep Mat", "Camp Pillow", "Alloy Tent Peg Set",
+        "Guy Line Kit 20 m", "Hammock Single", "Bug Net Canopy", "Seam Sealer 60 ml",
+        "Pole Repair Sleeve", "Sleeping Bag Liner"]),
+    ("lighting", "Lighting & Power", [
+        "LED Headlamp 300", "Lantern USB Rechargeable", "Clip Light Pair", "Solar Panel 10 W",
+        "Power Bank 10000", "Candle Lantern", "String Lights 5 m", "Signal Whistle Light",
+        "Spare Battery Case", "Tent Loft Light", "Hand-Crank Torch", "USB Cable Trio",
+        "Reflective Marker Set", "Beacon Strobe"]),
+    ("packs", "Packs & Storage", [
+        "Day Pack 22 L", "Trek Pack 55 L", "Dry Bag 10 L", "Stuff Sack Trio",
+        "Hip Belt Pouch", "Rain Cover XL", "Compression Strap Pair", "Gear Loft Organiser",
+        "Bottle Holster", "Map Case", "Mesh Laundry Bag", "Roll-Top Pannier",
+        "Repair Patch Kit", "Carabiner Set"]),
+]
+
+def price_text(amount, cur, style):
+    whole, cents = divmod(int(round(amount * 100)), 100)
+    us = "{:,}.{:02d}".format(whole, cents)              # 1,249.00
+    eu = "{:,}".format(whole).replace(",", ".") + ",%02d" % cents   # 1.249,00
+    plain = "%d.%02d" % (whole, cents)
+    if cur == "USD":
+        return ["$" + us, "USD " + plain, "$ " + us, plain + " USD"][style % 4]
+    if cur == "EUR":
+        return ["€" + eu, "EUR " + plain, eu + " €", "€ " + plain][style % 4]
+    return ["£" + us, "GBP " + plain, "£ " + plain, plain + " GBP"][style % 4]
+
+def weight_text(grams, style):
+    s = style % 8
+    if s == 0: return "%.2f kg" % (grams / 1000.0)
+    if s == 1: return "%d g" % grams
+    if s == 2: return "%dg" % grams
+    if s == 3: return ("%.2f" % (grams / 1000.0)).replace(".", ",") + " kg"
+    if s == 4: return "%d grams" % grams
+    if s == 5: return "%.3fKG" % (grams / 1000.0)
+    if s == 6:                                           # pounds + ounces, whole ounces
+        oz = int(round(grams / 28.349523125)); return "%d lb %d oz" % (oz // 16, oz % 16)
+    oz = int(round(grams / 28.349523125)); return "%d oz" % oz
+
+def weight_truth(grams, style):
+    """What a correct converter must return for the text weight_text() produced."""
+    s = style % 8
+    if s in (0, 3): return int(round(float("%.2f" % (grams / 1000.0)) * 1000))
+    if s == 5: return int(round(float("%.3f" % (grams / 1000.0)) * 1000))
+    if s in (6, 7): return int(round(int(round(grams / 28.349523125)) * 28.349523125))
+    return grams
+
+MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September",
+          "October", "November", "December"]
+
+def date_text(d, style):
+    s = style % 7
+    if s == 0: return d.isoformat()
+    if s == 1: return "%02d/%02d/%d" % (d.day, d.month, d.year)
+    if s == 2: return "%d %s %d" % (d.day, MONTHS[d.month - 1][:3], d.year)
+    if s == 3: return "%s %d, %d" % (MONTHS[d.month - 1], d.day, d.year)
+    if s == 4: return "%d/%02d/%02d" % (d.year, d.month, d.day)
+    if s == 5: return "%02d.%02d.%d" % (d.day, d.month, d.year)
+    return "%d-%s-%02d" % (d.day, MONTHS[d.month - 1][:3], d.year % 100)
+
+def sku_text(sku, style):
+    n = sku.split("-")[1]
+    return [sku, sku.lower(), "QF " + n, " QF" + n + " ", "qf_" + n, sku][style % 6]
+
+def stock_text(qty, style):
+    if qty is None: return ""
+    if qty == 0: return ["Out of stock", "0", "No", "SOLD OUT"][style % 4]
+    return ["In stock (%d)" % qty, "%d left" % qty, "%d" % qty, "in-stock: %d" % qty][style % 4]
+
+def name_text(name, style):
+    s = style % 6
+    if s == 1: return name.upper()
+    if s == 2: return "  " + name.replace(" ", "   ", 1) + " "
+    if s == 3: return name + " - NEW!"
+    return name
+
+PAGE = """<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><link rel="icon" href="data:,"><title>%(title)s - %(shop)s (demo)</title>
+<link rel="stylesheet" href="%(up)sshop.css"></head><body>
+<p class="demo-bar">Demo catalogue for a scraping sample. %(shop)s is an invented business; nothing here is for sale.</p>
+<header><a class="logo" href="%(up)sindex.html">%(shop)s</a><nav>%(nav)s</nav></header>
+<main>%(body)s</main>
+<footer>%(foot)s</footer></body></html>
+"""
+
+def build(out, truth_path):
+    os.makedirs(os.path.join(out, "products"), exist_ok=True)
+    os.makedirs(os.path.join(out, "staff"), exist_ok=True)
+    e = html.escape
+    def write(rel, title, body, foot="Trade catalogue, demo data."):
+        up = "../" * rel.count("/")
+        nav = "".join('<a href="%s%s.html">%s</a>' % (up, slug, e(label)) for slug, label, _ in CATS)
+        nav += '<a href="%sclearance.html">Clearance</a>' % up
+        with open(os.path.join(out, rel), "w", encoding="utf-8") as f:
+            f.write(PAGE % dict(title=e(title), shop=e(SHOP), up=up, nav=nav, body=body, foot=foot))
+
+    truth, cards, clearance = [], {}, []
+    i = 0
+    for ci, (slug, label, names) in enumerate(CATS):
+        cards[slug] = []
+        for name in names:
+            i += 1
+            sku = "QF-%d" % (1000 + i)
+            brand = BRANDS[(i * 3 + ci) % 4]
+            cur = ["USD", "EUR", "GBP", "USD", "EUR"][i % 5]
+            amount = round(6.5 + (i * 37 % 89) * 1.35 + (1180 if i % 19 == 0 else 0), 2)
+            grams = 60 + (i * 173) % 3400
+            d = dt.date(2026, 6, 1) + dt.timedelta(days=(i * 29) % 180)
+            qty = None if i % 17 == 0 else (0 if i % 6 == 0 else (i * 7) % 40 + 1)
+            t = dict(sku=sku, name=name, brand=brand, category=label, currency=cur, price=amount,
+                     weight_g=weight_truth(grams, i), date=d.isoformat(),
+                     in_stock="" if qty is None else ("yes" if qty else "no"),
+                     qty="" if qty is None else qty, planted=[])
+            f = dict(sku=sku_text(sku, i), name=name_text(name, i), brand=BRAND_MESS[brand][i % 4],
+                     price=price_text(amount, cur, i), weight=weight_text(grams, i),
+                     date=date_text(d, i), stock=stock_text(qty, i))
+            # ---- planted problems (each one is recorded in the truth file) ----
+            if i in (9, 33):   f["price"] = ["POA", "Call for price"][i % 2]; t["price"] = ""; t["currency"] = ""; t["planted"].append("price_missing")
+            if i in (15, 44):  f["price"] = "%.2f" % amount; t["price"] = ""; t["currency"] = ""; t["planted"].append("currency_unknown")
+            if i in (12, 27, 50): f["weight"] = ["", "n/a", "TBC"][i % 3]; t["weight_g"] = ""; t["planted"].append("weight_missing")
+            if i == 38:        f["weight"] = "740"; t["weight_g"] = ""; t["planted"].append("weight_unit_missing")
+            if i in (7, 21, 46): f["date"] = ["31/02/2026", "00/00/0000", "soon"][i % 3]; t["date"] = ""; t["planted"].append("date_invalid")
+            if i == 30:        f["date"] = ""; t["date"] = ""; t["planted"].append("date_missing")
+            if i in (18, 41):  f["brand"] = ""; t["brand"] = ""; t["planted"].append("brand_missing")
+            if qty is None:    t["planted"].append("stock_unknown")
+            no_sku = i in (25, 52)
+            if no_sku:         f["sku"] = ["", "-"][i % 2]; t["planted"].append("no_sku")
+            fname = "%s-%02d.html" % (slug, i)
+            old = i % 3 == 0                                  # every third page uses the older template
+            cards[slug].append((fname, f["name"], f["price"]))
+            write_product(write, fname, label, slug, f, old)
+            if no_sku:
+                t["sku"] = ""; t["page"] = "products/" + fname
+            truth.append(t)
+            # ---- planted duplicates: the same SKU on a second "clearance" page ----
+            if i in (4, 11, 16, 23, 29, 36, 43, 55):
+                newer = i in (4, 16, 29, 43)                  # the clearance copy is the newer record
+                d2 = d + dt.timedelta(days=9 if newer else -9)
+                amount2 = round(amount * 0.8, 2) if i in (4, 11, 29, 36) else amount
+                f2 = dict(sku=sku_text(sku, i + 2), name=name + " - CLEARANCE", brand=brand,
+                          price=price_text(amount2, cur, i + 1), weight=weight_text(grams, i),
+                          date=date_text(d2, i + 3), stock=f["stock"])
+                dname = "clearance-%02d.html" % i
+                clearance.append((dname, f2["name"], f2["price"]))
+                write_product(write, dname, "Clearance", "clearance", f2, False)
+                t["planted"].append("duplicate")
+                if amount2 != amount: t["planted"].append("duplicate_price_conflict")
+                if newer:
+                    t["date"] = d2.isoformat(); t["category"] = "Clearance"
+                    if "price_missing" not in t["planted"] and "currency_unknown" not in t["planted"]:
+                        t["price"] = amount2
+    # ---- listing pages, two per category, plus links the crawler must cope with ----
+    for slug, label, _ in CATS:
+        items = cards[slug]
+        for page, chunk in ((1, items[:8]), (2, items[8:])):
+            rel = "%s.html" % slug if page == 1 else "%s-2.html" % slug
+            lis = "".join('<li><a href="products/%s">%s</a><span>%s</span></li>' % (fn, e(nm.strip()), e(pr))
+                          for fn, nm, pr in chunk)
+            pager = ('<a href="%s-2.html">Next page</a>' % slug) if page == 1 else ('<a href="%s.html">Previous page</a>' % slug)
+            extra = ""
+            if slug == "lighting" and page == 2:
+                extra = '<p><a href="products/lighting-99.html">Beacon Strobe Mk II (coming soon)</a></p>'   # planted broken link
+            write(rel, label, '<h1>%s</h1><ul class="list">%s</ul><p class="pager">%s</p>%s' % (e(label), lis, pager, extra))
+    lis = "".join('<li><a href="products/%s">%s</a><span>%s</span></li>' % (fn, e(nm), e(pr)) for fn, nm, pr in clearance)
+    write("clearance.html", "Clearance", '<h1>Clearance</h1><ul class="list">%s</ul>' % lis)
+    home = '<h1>%s</h1><p>Trade catalogue of outdoor gear. Demo data only.</p><ul class="cats">%s<li><a href="clearance.html">Clearance</a></li></ul>' % (
+        e(SHOP), "".join('<li><a href="%s.html">%s</a></li>' % (s, e(l)) for s, l, _ in CATS))
+    write("index.html", "Catalogue", home,
+          foot='<a href="staff/price-list.html">Staff price list</a> | <a href="https://example.com/">Partner site</a> | <a href="#top">Top</a>')
+    write("staff/price-list.html", "Staff price list", "<h1>Staff price list</h1><p>Internal page. robots.txt asks crawlers to stay out of /staff/.</p>")
+    with open(os.path.join(out, "robots.txt"), "w") as f:
+        f.write("User-agent: *\nDisallow: /staff/\n")
+    with open(os.path.join(out, "shop.css"), "w") as f:
+        f.write(CSS)
+    if truth_path:
+        with open(truth_path, "w", newline="", encoding="utf-8") as f:
+            w = csv.writer(f)
+            w.writerow(["sku", "name", "brand", "category", "currency", "price", "weight_g", "date", "in_stock", "qty", "planted", "page"])
+            for t in truth:
+                w.writerow([t["sku"], t["name"], t["brand"], t["category"], t["currency"], t["price"], t["weight_g"],
+                            t["date"], t["in_stock"], t["qty"], ";".join(t["planted"]), t.get("page", "")])
+    return len(truth), len(clearance)
+
+def write_product(write, fname, cat_label, cat_slug, f, old):
+    e = html.escape
+    brand = f["brand"] if "&amp;" in f["brand"] else e(f["brand"])
+    crumbs = '<nav class="crumbs"><a href="../index.html">Home</a> / <a href="../%s.html">%s</a></nav>' % (cat_slug, e(cat_label))
+    if old:   # older template: definition list, different labels
+        rows = [("Item code", e(f["sku"])), ("Manufacturer", brand), ("Our price", e(f["price"])),
+                ("Shipping weight", e(f["weight"])), ("Availability", e(f["stock"])), ("Price checked", e(f["date"]))]
+        spec = "<dl>%s</dl>" % "".join("<dt>%s</dt><dd>%s</dd>" % r for r in rows if r[1] or r[0] != "Manufacturer")
+    else:
+        rows = [("SKU", e(f["sku"])), ("Brand", brand), ("Price", "<b>%s</b>" % e(f["price"])),
+                ("Weight", e(f["weight"])), ("Stock", e(f["stock"])), ("Last updated", e(f["date"]))]
+        spec = '<table class="specs">%s</table>' % "".join("<tr><th>%s</th><td>%s</td></tr>" % r for r in rows)
+    body = '%s<article class="product"><h1>%s</h1>%s</article>' % (crumbs, e(f["name"]), spec)
+    write("products/" + fname, f["name"].strip(), body)
+
+CSS = """:root{color-scheme:light dark}body{margin:0;font:16px/1.5 Georgia,'Times New Roman',serif;background:#f3efe6;color:#2a2620}
+.demo-bar{margin:0;padding:8px 16px;background:#2a2620;color:#f3efe6;font:13px/1.4 system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;padding:16px;border-bottom:2px solid #2a2620}
+.logo{font-weight:700;font-size:20px;color:inherit;text-decoration:none}nav a{margin-right:14px;color:#7a3b12}
+main{max-width:760px;margin:0 auto;padding:16px}h1{font-size:28px;line-height:1.2}
+.list,.cats{list-style:none;padding:0}.list li,.cats li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #cfc7b6}
+a{color:#7a3b12}.specs{border-collapse:collapse;width:100%}.specs th,.specs td{text-align:left;padding:8px;border-bottom:1px solid #cfc7b6}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px}dt{font-weight:700}dd{margin:0}
+.crumbs,footer{font:14px/1.4 system-ui,sans-serif}footer{max-width:760px;margin:24px auto;padding:16px;color:#6b6457}
+@media (prefers-color-scheme:dark){body{background:#1d1a16;color:#ebe5d8}.demo-bar{background:#000}header{border-color:#ebe5d8}a,nav a{color:#e3a36f}.list li,.cats li,.specs th,.specs td{border-color:#3d382f}footer{color:#a39b8b}}
+"""
+
+if __name__ == "__main__":
+    if len(sys.argv) < 2:
+        sys.exit(__doc__)
+    n, d = build(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else None)
+    print("wrote %d products + %d duplicate pages to %s" % (n, d, sys.argv[1]))

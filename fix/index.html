@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Website fix / speed / mobile repair - Gerrie Roodt</title><meta name="description" content="Slow or broken on phones? A fixed-scope repair with a measured before-and-after report. See a live example: the same page before and after.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../assets/upwork.css"><link rel="stylesheet" href="fix.css"></head><body>
+<header class="top"><div class="wrap"><a class="brand" href="../">Gerrie Roodt <span>/ builds</span></a>
+<nav><a href="../#products">Products</a><a href="../#how">How it works</a><a href="https://www.upwork.com/freelancers/~014e9e395b6da03f6e" rel="noopener">Hire on Upwork</a></nav></div></header>
+<main class="wrap">
+<section class="hero"><span class="tag">Live demo</span><h1>Website fix, speed and mobile repair</h1>
+<p>Your site is slow, breaks on phones or has a fault nobody has tracked down. I find the cause, repair it without changing your design, and hand back a report that shows the same measurements before and after.</p>
+<div class="cta"><a class="btn" href="https://www.upwork.com/freelancers/~014e9e395b6da03f6e" rel="noopener">Hire on Upwork</a> <a class="btn ghost" href="#report">See the example report</a></div></section>
+
+<section id="report"><h2>A worked example: one page, before and after</h2>
+<p>Saltmarsh Kiln is an invented pottery studio. Its page was built for this demo with the faults I see most on real sites: full-size images, six stylesheets and six scripts loaded before any text, a fixed desktop layout and a banner that jumps in late. The repaired page has the same content. Both are live: open them on your own phone.</p>
+<div class="kpis">
+<div class="kpi"><b>42 KB</b><s>was 8.44 MB</s><span>downloaded to show the page</span></div>
+<div class="kpi"><b>0.27 s</b><s>was 6.8 s</s><span>until the first text appears</span></div>
+<div class="kpi"><b>0.5 s</b><s>was 40.8 s</s><span>until the main image is shown</span></div>
+<div class="kpi"><b>5</b><s>was 23</s><span>requests on first load</span></div>
+</div>
+<p class="method">Lab numbers from a throttled phone profile, median of 5 runs each, measured on 3 December 2026. Method below. Results vary by site.</p>
+
+<div class="demo"><div class="pair">
+<figure><span class="phone"><img src="before-phone.webp" width="390" height="844" alt="The slow page on a 390 pixel wide phone: the whole desktop layout shrunk to fit, text too small to read"></span>
+<figcaption><span class="badge b">Before</span><b>Desktop layout squeezed onto a phone</b>Body text shows at about 4 px. Every link is too small to tap.<br><a class="btn ghost" href="before/">Open the slow page</a></figcaption></figure>
+<figure><span class="phone"><img src="after-phone.webp" width="390" height="844" alt="The repaired page on the same phone: readable text, large navigation links, the image fits the screen"></span>
+<figcaption><span class="badge a">After</span><b>Same content, built for the screen</b>Body text at 17 px. Every link is a full-size tap target.<br><a class="btn" href="after/">Open the repaired page</a></figcaption></figure>
+</div></div>
+
+<h3>The report</h3>
+<div class="demo"><table class="rep">
+<thead><tr><th scope="col">Measurement</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+<tbody>
+<tr><th scope="row">Page weight<small>bytes transferred on first load</small></th><td data-l="Before">8.44 MB<span class="bar b" style="width:100%"></span></td><td data-l="After">42 KB<span class="bar a" style="width:.5%"></span></td></tr>
+<tr><th scope="row">Requests<small>files fetched on first load</small></th><td data-l="Before">23<span class="bar b" style="width:100%"></span></td><td data-l="After">5<span class="bar a" style="width:21.7%"></span></td></tr>
+<tr><th scope="row">First contentful paint<small>first text or image on screen</small></th><td data-l="Before">6.82 s<span class="bar b" style="width:100%"></span></td><td data-l="After">0.27 s<span class="bar a" style="width:4%"></span></td></tr>
+<tr><th scope="row">Largest contentful paint<small>the main image is visible</small></th><td data-l="Before">40.76 s<span class="bar b" style="width:100%"></span></td><td data-l="After">0.51 s<span class="bar a" style="width:1.3%"></span></td></tr>
+<tr><th scope="row">Page fully loaded<small>load event</small></th><td data-l="Before">40.80 s<span class="bar b" style="width:100%"></span></td><td data-l="After">0.51 s<span class="bar a" style="width:1.3%"></span></td></tr>
+<tr><th scope="row">Main thread blocked<small>long-task time over 50 ms each</small></th><td data-l="Before">1,234 ms<span class="bar b" style="width:100%"></span></td><td data-l="After">0 ms<span class="bar a" style="width:0"></span></td></tr>
+<tr><th scope="row">Layout shift<small>cumulative layout shift score</small></th><td data-l="Before">0.034 (already low)</td><td data-l="After">0</td></tr>
+<tr><th scope="row">Layout width on a 390 px phone<small>what the phone has to shrink to fit</small></th><td data-l="Before">1,200 px, shown at 33 % size</td><td data-l="After">390 px, shown at full size</td></tr>
+<tr><th scope="row">Body text size on screen</th><td data-l="Before">4.2 px (13 px shrunk to 33 %)</td><td data-l="After">17 px</td></tr>
+<tr><th scope="row">Tap targets under 24 px<small>links and buttons too small to hit</small></th><td data-l="Before">18 of 18</td><td data-l="After">0 of 7</td></tr>
+</tbody></table></div>
+<p class="method"><b>How this was measured.</b> Headless Chrome 151 driven by Playwright, phone profile 390 x 844 at 3x with mobile emulation, network throttled to 150 ms latency and 1.6 Mbit/s down, CPU slowed 4x, cache off, a fresh browser for every run, 5 runs per page, median shown. Both pages were served from the same machine by a plain static file server without compression. First load of the repaired page fetches the page, the main image and the first three class images; the rest load as you scroll, and the whole repaired folder is 115 KB on disk. This is a lab measurement, not a Lighthouse score and not data from real visitors. The slow page was built slow on purpose, so the size of the gain here is not a promise: results vary by site, hosting, platform and the third-party scripts a site depends on. <a href="measurements.txt">Raw runs and the measuring script</a>.</p>
+
+<h3>What was wrong, and what was done</h3>
+<ul class="fixes">
+<li><b>Images far larger than the screen</b><span>A 3.1 MB PNG for the main image and nine photos of about 0.5 MB each, all loaded at once.</span><em>Resized, converted to WebP in two widths, lazy-loaded below the first screen.</em></li>
+<li><b>Styles and scripts blocking the page</b><span>Six stylesheets (430 KB) and six scripts (366 KB) in the head, almost all of it unused.</span><em>One small inline stylesheet with only the rules the page uses. No script needed.</em></li>
+<li><b>No mobile layout</b><span>No viewport setting and a fixed 1,200 px wide layout with floats.</span><em>Viewport set, fluid grid, readable type, tap targets of 44 px and more.</em></li>
+<li><b>Content that jumps</b><span>Images without dimensions and a promo bar inserted above the page after it is shown.</span><em>Width and height on every image; nothing is injected above content.</em></li>
+<li><b>Script work on every visit</b><span>A helper library that runs 900 functions on start-up, and a column script that forces layout in a loop.</span><em>Removed. CSS grid does the equal columns.</em></li>
+<li><b>Missing basics</b><span>No language, no page description, images without alternative text.</span><em>Language, description and alt text added.</em></li>
+</ul>
+</section>
+
+<section id="tiers"><h2>Three sizes</h2>
+<div class="tiers">
+<div class="tier"><h3>Starter</h3><div class="days">Delivery in 1 day</div><ul><li>One page, or one clearly described problem</li><li>Cause found and repaired</li><li>Before-and-after measurements for that page</li><li>1 revision round</li></ul><div class="not">Not included: redesign, new content, work on other pages.</div></div>
+<div class="tier"><h3>Standard</h3><div class="days">Delivery in 2 days</div><ul><li>Up to 5 pages, or the shared template plus 5 pages</li><li>Speed pass: images, styles, scripts, loading order</li><li>Mobile layout repair</li><li>Before-and-after report per page</li><li>2 revision rounds</li></ul><div class="not">Not included: redesign, new features, moving to another platform or host.</div></div>
+<div class="tier"><h3>Premium</h3><div class="days">Delivery in 4 days</div><ul><li>A whole small site, up to 15 pages</li><li>Everything in Standard</li><li>Broken links and forms checked</li><li>Basic accessibility checks: contrast, labels, tap sizes</li><li>Written notes on keeping the site fast</li><li>3 revision rounds</li></ul><div class="not">Not included: a rebuild, a redesign, ongoing maintenance.</div></div>
+</div>
+<p class="note">Every delivery is AI-assisted and human-reviewed: an AI build system does the measuring and much of the repair work, and I check the result in a real browser at desktop and phone size before you get it.</p></section>
+
+<section id="send"><h2>What you send</h2>
+<ul class="send">
+<li>The address of the site and the pages that matter most</li>
+<li>What is wrong, in your own words, and since when if you know</li>
+<li>Where the site runs: hand-coded, PHP, or which builder or CMS</li>
+<li>Access to the files or the admin area, shared inside the Upwork order</li>
+<li>Anything that must not change: tracking, a booking widget, a layout you like</li>
+<li>Screenshots of the problem, if it only shows on your phone</li>
+</ul></section>
+
+<section id="order"><h2>How ordering works</h2><ol class="steps">
+<li><h3>Choose a size on Upwork</h3><p>Not sure which one fits? Send the site address in an Upwork message first and I will say which size covers it.</p></li>
+<li><h3>Send the details</h3><p>The order asks for the list above. Access details stay inside Upwork.</p></li>
+<li><h3>Measure, repair, measure</h3><p>The site is measured as it is, repaired, and measured again the same way.</p></li>
+<li><h3>Report and revisions</h3><p>You get the repaired site, the report, and the revision rounds your size includes.</p></li></ol>
+<p class="note">All contact, files and payment stay on Upwork, so your order is covered by its payment protection. <a href="https://www.upwork.com/freelancers/~014e9e395b6da03f6e" rel="noopener">Open my Upwork profile</a>.</p></section>
+
+<section id="faq"><h2>Questions</h2>
+<details><summary>Will my site improve as much as the example?</summary><p>Probably not by the same amount: the example page was built slow on purpose to show the method. How much a real site gains depends on what is slowing it down, the hosting, the platform and the outside scripts it needs. What you always get is the same measurement before and after, so the change is visible either way.</p></details>
+<details><summary>Will the design change?</summary><p>No. The aim is the same site, faster and working on phones. Where a desktop-only layout has to be rearranged to fit a small screen, you see it before it goes live.</p></details>
+<details><summary>Which kinds of sites can you repair?</summary><p>Hand-coded HTML, CSS and JavaScript sites and PHP sites are the best fit. For a site builder or a CMS, say which one in your message: some lock parts of the page, and I will tell you what can be changed before you order.</p></details>
+<details><summary>What if the cause is something you cannot change?</summary><p>Some problems sit with the host or with a third-party script. If that is the case the report says so plainly, with the measurement that shows it, and what the options are.</p></details>
+<details><summary>Is the report a Lighthouse score?</summary><p>The report uses browser measurements: page weight, requests, paint and load timings, layout shift and mobile checks, taken the same way before and after. If you want a specific tool's score included, ask for it in the order.</p></details>
+<details><summary>Is AI used?</summary><p>Yes. The work is AI-assisted and human-reviewed. I am responsible for what is delivered.</p></details>
+</section>
+</main>
+<footer><div class="wrap">Work is produced with an AI build system and checked by Gerrie Roodt before delivery. Orders, messages and payment go through Upwork only. Saltmarsh Kiln is an invented business; its illustrations are drawn by code for this demo.</div></footer>
+</body></html>

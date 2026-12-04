@@ -1,0 +1,99 @@
+Order Desk MCP server - recorded run
+Recorded 2026-12-03 19:31 UTC with Python 3.12.3 on aarch64 Linux. Scripted client, no language model took part.
+Every line marked --> was written to the server's stdin, every line marked <-- was read from its stdout.
+Nothing is edited; long lines are not wrapped.
+
+== 1. Handshake ==
+--> {"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"scripted-test-client","version":"1.0.0"}}}
+<-- {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":false}},"serverInfo":{"name":"order-desk","title":"Order Desk","version":"1.0.0"},"instructions":"Order desk for one shop. Look a product up before you order it, and ask the person to confirm before you call place_order."}}
+    40.63 ms, ok
+
+== 2. Ready ==
+--> {"jsonrpc":"2.0","method":"notifications/initialized"}
+    (notification: no answer)
+
+== 3. List the tools ==
+--> {"jsonrpc":"2.0","id":2,"method":"tools/list"}
+<-- {"jsonrpc":"2.0","id":2,"result":{"tools":[{"name":"find_products","title":"Find products","description":"Search the shop catalogue by words in the product name or category. Returns the product code (sku), name, price and whether it is in stock.","inputSchema":{"type":"object","properties":{"query":{"type":"string","minLength":2,"maxLength":60,"description":"Words to look for, for example 'earl grey' or 'teaware'"},"in_stock_only":{"type":"boolean","description":"Leave out products with no stock (default false)"}},"required":["query"],"additionalProperties":false},"annotations":{"readOnlyHint":true}},{"name":"check_stock","title":"Check stock","description":"Say whether a quantity of one product can be supplied right now.","inputSchema":{"type":"object","properties":{"sku":{"type":"string","pattern":"^[A-Z0-9]{3}-[A-Z0-9]{2}-[A-Z0-9]{3}$","description":"Product code, for example TEA-EG-100"},"quantity":{"type":"integer","minimum":1,"maximum":1000,"description":"Units wanted"}},"required":["sku","quantity"],"additionalProperties":false},"annotations":{"readOnlyHint":true}},{"name":"get_order","title":"Get an order","description":"Read one order by its number: status, lines and total.","inputSchema":{"type":"object","properties":{"order_id":{"type":"string","pattern":"^PW-[0-9]{1,8}$","description":"Order number, for example PW-1002"}},"required":["order_id"],"additionalProperties":false},"annotations":{"readOnlyHint":true}},{"name":"place_order","title":"Place an order","description":"Create a new order and reserve the stock. This changes data. Send the same idempotency_key again and you get the first order back instead of a second one.","inputSchema":{"type":"object","properties":{"customer":{"type":"string","minLength":2,"maxLength":80,"description":"Customer name"},"lines":{"type":"array","minItems":1,"maxItems":10,"items":{"type":"object","properties":{"sku":{"type":"string","pattern":"^[A-Z0-9]{3}-[A-Z0-9]{2}-[A-Z0-9]{3}$","description":"Product code, for example TEA-EG-100"},"quantity":{"type":"integer","minimum":1,"maximum":1000}},"required":["sku","quantity"],"additionalProperties":false}},"idempotency_key":{"type":"string","minLength":8,"maxLength":64,"description":"Any unique text for this order attempt; makes a retry safe"},"note":{"type":"string","maxLength":200}},"required":["customer","lines","idempotency_key"],"additionalProperties":false},"annotations":{"readOnlyHint":false,"destructiveHint":false,"idempotentHint":true}}]}}
+    0.24 ms, ok
+
+== 4. Find a product ==
+--> {"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"find_products","arguments":{"query":"earl grey"}}}
+<-- {"jsonrpc":"2.0","id":3,"result":{"content":[{"type":"text","text":"{\"query\": \"earl grey\", \"count\": 2, \"currency\": \"USD\", \"products\": [{\"sku\": \"TEA-EG-100\", \"name\": \"Earl Grey, loose leaf, 100 g\", \"category\": \"black tea\", \"price_cents\": 890, \"in_stock\": true}, {\"sku\": \"TEA-EG-250\", \"name\": \"Earl Grey, loose leaf, 250 g\", \"category\": \"black tea\", \"price_cents\": 1950, \"in_stock\": true}]}"}],"structuredContent":{"query":"earl grey","count":2,"currency":"USD","products":[{"sku":"TEA-EG-100","name":"Earl Grey, loose leaf, 100 g","category":"black tea","price_cents":890,"in_stock":true},{"sku":"TEA-EG-250","name":"Earl Grey, loose leaf, 250 g","category":"black tea","price_cents":1950,"in_stock":true}]},"isError":false}}
+    0.20 ms, ok
+
+== 5. Check stock ==
+--> {"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"check_stock","arguments":{"sku":"TEA-EG-100","quantity":2}}}
+<-- {"jsonrpc":"2.0","id":4,"result":{"content":[{"type":"text","text":"{\"sku\": \"TEA-EG-100\", \"name\": \"Earl Grey, loose leaf, 100 g\", \"wanted\": 2, \"available\": 42, \"can_supply\": true}"}],"structuredContent":{"sku":"TEA-EG-100","name":"Earl Grey, loose leaf, 100 g","wanted":2,"available":42,"can_supply":true},"isError":false}}
+    0.08 ms, ok
+
+== 6. Place the order ==
+--> {"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"place_order","arguments":{"customer":"Sample Customer C","lines":[{"sku":"TEA-EG-100","quantity":2},{"sku":"TIN-ST-001","quantity":1}],"idempotency_key":"demo-run-order-0001","note":"leave with the neighbour"}}}
+<-- {"jsonrpc":"2.0","id":5,"result":{"content":[{"type":"text","text":"{\"order_id\": \"PW-1003\", \"status\": \"received\", \"customer\": \"Sample Customer C\", \"created\": \"2026-12-03T19:31:06Z\", \"lines\": [{\"sku\": \"TEA-EG-100\", \"quantity\": 2, \"unit_price_cents\": 890, \"line_total_cents\": 1780}, {\"sku\": \"TIN-ST-001\", \"quantity\": 1, \"unit_price_cents\": 550, \"line_total_cents\": 550}], \"total_cents\": 2330, \"note\": \"leave with the neighbour\", \"currency\": \"USD\", \"replayed\": false}"}],"structuredContent":{"order_id":"PW-1003","status":"received","customer":"Sample Customer C","created":"2026-12-03T19:31:06Z","lines":[{"sku":"TEA-EG-100","quantity":2,"unit_price_cents":890,"line_total_cents":1780},{"sku":"TIN-ST-001","quantity":1,"unit_price_cents":550,"line_total_cents":550}],"total_cents":2330,"note":"leave with the neighbour","currency":"USD","replayed":false},"isError":false}}
+    0.68 ms, ok
+
+== 7. Retry the same order ==
+--> {"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"place_order","arguments":{"customer":"Sample Customer C","lines":[{"sku":"TEA-EG-100","quantity":2},{"sku":"TIN-ST-001","quantity":1}],"idempotency_key":"demo-run-order-0001","note":"leave with the neighbour"}}}
+<-- {"jsonrpc":"2.0","id":6,"result":{"content":[{"type":"text","text":"{\"order_id\": \"PW-1003\", \"status\": \"received\", \"customer\": \"Sample Customer C\", \"created\": \"2026-12-03T19:31:06Z\", \"lines\": [{\"sku\": \"TEA-EG-100\", \"quantity\": 2, \"unit_price_cents\": 890, \"line_total_cents\": 1780}, {\"sku\": \"TIN-ST-001\", \"quantity\": 1, \"unit_price_cents\": 550, \"line_total_cents\": 550}], \"total_cents\": 2330, \"note\": \"leave with the neighbour\", \"currency\": \"USD\", \"replayed\": true}"}],"structuredContent":{"order_id":"PW-1003","status":"received","customer":"Sample Customer C","created":"2026-12-03T19:31:06Z","lines":[{"sku":"TEA-EG-100","quantity":2,"unit_price_cents":890,"line_total_cents":1780},{"sku":"TIN-ST-001","quantity":1,"unit_price_cents":550,"line_total_cents":550}],"total_cents":2330,"note":"leave with the neighbour","currency":"USD","replayed":true},"isError":false}}
+    0.23 ms, ok
+
+== 8. Read the order back ==
+--> {"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"get_order","arguments":{"order_id":"PW-1003"}}}
+<-- {"jsonrpc":"2.0","id":7,"result":{"content":[{"type":"text","text":"{\"order_id\": \"PW-1003\", \"status\": \"received\", \"customer\": \"Sample Customer C\", \"created\": \"2026-12-03T19:31:06Z\", \"lines\": [{\"sku\": \"TEA-EG-100\", \"quantity\": 2, \"unit_price_cents\": 890, \"line_total_cents\": 1780}, {\"sku\": \"TIN-ST-001\", \"quantity\": 1, \"unit_price_cents\": 550, \"line_total_cents\": 550}], \"total_cents\": 2330, \"note\": \"leave with the neighbour\", \"currency\": \"USD\"}"}],"structuredContent":{"order_id":"PW-1003","status":"received","customer":"Sample Customer C","created":"2026-12-03T19:31:06Z","lines":[{"sku":"TEA-EG-100","quantity":2,"unit_price_cents":890,"line_total_cents":1780},{"sku":"TIN-ST-001","quantity":1,"unit_price_cents":550,"line_total_cents":550}],"total_cents":2330,"note":"leave with the neighbour","currency":"USD"},"isError":false}}
+    0.15 ms, ok
+
+== 9. Stock went down ==
+--> {"jsonrpc":"2.0","id":8,"method":"tools/call","params":{"name":"check_stock","arguments":{"sku":"TEA-EG-100","quantity":1}}}
+<-- {"jsonrpc":"2.0","id":8,"result":{"content":[{"type":"text","text":"{\"sku\": \"TEA-EG-100\", \"name\": \"Earl Grey, loose leaf, 100 g\", \"wanted\": 1, \"available\": 40, \"can_supply\": true}"}],"structuredContent":{"sku":"TEA-EG-100","name":"Earl Grey, loose leaf, 100 g","wanted":1,"available":40,"can_supply":true},"isError":false}}
+    0.06 ms, ok
+
+== 10. Error: not enough stock ==
+--> {"jsonrpc":"2.0","id":9,"method":"tools/call","params":{"name":"place_order","arguments":{"customer":"Sample Customer D","lines":[{"sku":"POT-GL-600","quantity":5}],"idempotency_key":"demo-run-order-0002"}}}
+<-- {"jsonrpc":"2.0","id":9,"result":{"content":[{"type":"text","text":"Order not placed, nothing was changed. POT-GL-600: only 3 in stock (asked for 5)"}],"isError":true}}
+    0.06 ms, tool-error
+
+== 11. Error: wrong arguments ==
+--> {"jsonrpc":"2.0","id":10,"method":"tools/call","params":{"name":"check_stock","arguments":{"sku":"TEA-EG-100","quantity":"two","warehouse":"north"}}}
+<-- {"jsonrpc":"2.0","id":10,"result":{"content":[{"type":"text","text":"The arguments do not fit this tool: arguments.quantity must be a whole number; arguments.warehouse is not a known field"}],"isError":true}}
+    0.04 ms, tool-error
+
+== 12. Error: no such order ==
+--> {"jsonrpc":"2.0","id":11,"method":"tools/call","params":{"name":"get_order","arguments":{"order_id":"PW-9999"}}}
+<-- {"jsonrpc":"2.0","id":11,"result":{"content":[{"type":"text","text":"There is no order PW-9999."}],"isError":true}}
+    0.04 ms, tool-error
+
+== 13. Error: unknown tool ==
+--> {"jsonrpc":"2.0","id":12,"method":"tools/call","params":{"name":"delete_all_orders","arguments":{}}}
+<-- {"jsonrpc":"2.0","id":12,"error":{"code":-32602,"message":"Unknown tool: delete_all_orders"}}
+    0.04 ms, protocol-error
+
+== 14. Error: unknown method ==
+--> {"jsonrpc":"2.0","id":13,"method":"resources/list"}
+<-- {"jsonrpc":"2.0","id":13,"error":{"code":-32601,"message":"Method not found: resources/list"}}
+    0.03 ms, protocol-error
+
+== 15. Error: broken JSON ==
+--> {"jsonrpc": "2.0", "id": 14, "method": "tools/call", "params": {
+<-- {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"Parse error: the line is not valid JSON"}}
+    0.05 ms, protocol-error
+
+== 16. Still alive ==
+--> {"jsonrpc":"2.0","id":15,"method":"ping"}
+<-- {"jsonrpc":"2.0","id":15,"result":{}}
+    0.06 ms, ok
+
+== Server audit log (stderr) ==
+[order-desk 19:31:06] initialize from scripted-test-client, protocol 2025-06-18
+[order-desk 19:31:06] find_products ok
+[order-desk 19:31:06] check_stock ok
+[order-desk 19:31:06] place_order ok
+[order-desk 19:31:06] place_order ok
+[order-desk 19:31:06] get_order ok
+[order-desk 19:31:06] check_stock ok
+[order-desk 19:31:06] place_order refused: Order not placed, nothing was changed. POT-GL-600: only 3 in stock (asked for 5)
+[order-desk 19:31:06] check_stock refused: The arguments do not fit this tool: arguments.quantity must be a whole number; arguments.warehouse is not a known field
+[order-desk 19:31:06] get_order refused: There is no order PW-9999.
+
+Server exit code: 0
+Counts: {"messages_sent": 16, "answers": 15, "ok": 9, "tool_errors": 3, "protocol_errors": 3}
+Data after the run: {"orders": ["PW-1001", "PW-1002", "PW-1003"], "stock_TEA-EG-100": 40, "stock_POT-GL-600": 3}

@@ -1,0 +1,449 @@
+#!/usr/bin/env python3
+"""catalogue_cleaner: crawl a small catalogue site, pull out the product records, clean them,
+and write a tidy CSV, a "needs review" CSV, an HTML summary report and a run log.
+
+    python3 catalogue_cleaner.txt --start http://127.0.0.1:8000/ --out output/
+
+Standard library only (Python 3.8+). The script is polite by design:
+  * it reads robots.txt first and never fetches a path that is disallowed,
+  * it stays inside the start URL's own folder and never follows links to other sites,
+  * it waits between requests (--delay) and stops at --max-pages,
+  * it identifies itself with a plain User-Agent.
+Nothing is guessed silently: every value the script changed, could not read or had to assume is
+flagged on its row, counted in the report and written to the log.
+"""
+import argparse, csv, datetime as dt, html, os, re, sys, time
+import urllib.error, urllib.parse, urllib.request, urllib.robotparser
+from collections import Counter
+from html.parser import HTMLParser
+
+USER_AGENT = "catalogue-cleaner/1.0 (+demo run; python-urllib)"
+
+# ----------------------------------------------------------------------------- job configuration
+# In a client job this block is the part that changes: it is agreed with the client up front.
+BASE_CURRENCY = "USD"
+RATES_TO_BASE = {"USD": 1.0, "EUR": 1.08, "GBP": 1.27}    # FIXED EXAMPLE RATES, not live market rates
+CURRENCY_SIGNS = {"$": "USD", "€": "EUR", "£": "GBP"}
+DAY_FIRST = True                                           # 03/11/2026 is 3 November (the site is day-first)
+CANONICAL_BRANDS = ["Brackenfold", "Tarnlight", "Ossa & Pine", "Quillhaven"]
+FIELD_LABELS = {                                           # the labels each page template uses -> our field
+    "sku": "sku", "item code": "sku", "product code": "sku",
+    "brand": "brand", "manufacturer": "brand",
+    "price": "price", "our price": "price",
+    "weight": "weight", "shipping weight": "weight",
+    "stock": "stock", "availability": "stock",
+    "last updated": "updated", "price checked": "updated",
+}
+KEEP_UPPER = {"LED", "USB", "XL", "UV", "L", "W"}
+KEEP_LOWER = {"ml", "cm", "mm", "kg", "g", "m", "x"}
+PROMO_SUFFIX = re.compile(r"\s*[-–|]\s*(new|sale|clearance)\s*!*\s*$", re.I)
+RAW_FIELDS = ["source_page", "category", "name", "sku", "brand", "price", "weight", "stock", "updated"]
+CLEAN_FIELDS = ["sku", "name", "brand", "category", "price_usd", "price_original", "currency_original",
+                "weight_g", "in_stock", "stock_qty", "last_updated", "source_page", "flags"]
+ATTENTION = ["price_missing", "currency_unknown", "weight_missing", "weight_unit_missing", "date_missing",
+             "date_invalid", "brand_missing", "stock_unknown", "duplicate_price_conflict"]
+FLAG_TEXT = {
+    "price_converted": "Price converted to %s at the fixed rate in the config" % BASE_CURRENCY,
+    "price_missing": "No price on the page (blank, POA or similar)",
+    "currency_unknown": "A number with no currency: not converted, left for a person",
+    "weight_converted": "Weight converted to grams from kg, lb or oz",
+    "weight_missing": "No weight on the page",
+    "weight_unit_missing": "A weight number with no unit: not guessed",
+    "date_reformatted": "Date rewritten as YYYY-MM-DD",
+    "date_assumed_day_first": "Date like 03/11/2026 read as day/month (the site's convention)",
+    "date_invalid": "Date that does not exist or cannot be read: left blank",
+    "date_missing": "No date on the page",
+    "brand_normalised": "Brand spelling matched to the canonical brand list",
+    "brand_missing": "No brand on the page",
+    "name_tidied": "Name tidied (spacing, capitals or a promo suffix removed)",
+    "sku_reformatted": "SKU rewritten in the standard form AA-0000",
+    "stock_unknown": "No stock information on the page",
+    "duplicate_merged": "Same SKU found on more than one page: merged into one row",
+    "duplicate_price_conflict": "The duplicate pages disagree on price: the newest record was kept",
+    "filled_from_duplicate": "A blank field was filled from the duplicate page",
+}
+
+# ----------------------------------------------------------------------------- logging
+class Log:
+    def __init__(self, path):
+        self.t0 = time.monotonic(); self.f = open(path, "w", encoding="utf-8")
+    def __call__(self, msg):
+        line = "[%7.3fs] %s" % (time.monotonic() - self.t0, msg)
+        print(line); self.f.write(line + "\n"); self.f.flush()
+    def close(self):
+        self.f.close()
+
+# ----------------------------------------------------------------------------- fetch + parse
+class PageParser(HTMLParser):
+    """Collects links, the breadcrumb, the h1 and every label/value pair (table rows or dt/dd)."""
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.links, self.crumbs, self.pairs = [], [], []
+        self.h1, self.is_product = "", False
+        self._in_crumbs = self._in_article = False
+        self._cap, self._buf, self._label = None, [], ""
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs); cls = (a.get("class") or "").split()
+        if tag == "a" and a.get("href"):
+            self.links.append(a["href"])
+            if self._in_crumbs: self._start("crumb")
+        elif tag == "nav" and "crumbs" in cls: self._in_crumbs = True
+        elif tag == "article" and "product" in cls: self._in_article = self.is_product = True
+        elif self._in_article and tag == "h1": self._start("h1")
+        elif self._in_article and tag in ("th", "dt"): self._start("label")
+        elif self._in_article and tag in ("td", "dd"): self._start("value")
+
+    def handle_endtag(self, tag):
+        if tag == "nav": self._in_crumbs = False
+        elif tag == "article": self._in_article = False
+        if self._cap == "crumb" and tag == "a": self.crumbs.append(self._stop())
+        elif self._cap == "h1" and tag == "h1": self.h1 = self._stop()
+        elif self._cap == "label" and tag in ("th", "dt"): self._label = self._stop()
+        elif self._cap == "value" and tag in ("td", "dd"): self.pairs.append((self._label, self._stop()))
+
+    def handle_data(self, data):
+        if self._cap: self._buf.append(data)
+    def _start(self, what): self._cap, self._buf = what, []
+    def _stop(self):
+        text = "".join(self._buf); self._cap = None
+        return text
+
+
+def fetch(url, timeout=10, retries=1):
+    """Returns (status, content_type, text). Retries once on a network error or a 5xx answer."""
+    for attempt in range(retries + 1):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                ctype = r.headers.get_content_type()
+                charset = r.headers.get_content_charset() or "utf-8"
+                return r.status, ctype, r.read().decode(charset, errors="replace")
+        except urllib.error.HTTPError as e:
+            if e.code < 500 or attempt == retries: return e.code, "", ""
+        except (urllib.error.URLError, OSError) as e:
+            if attempt == retries: return 0, "", str(e)
+        time.sleep(0.5)
+
+
+def crawl(start, delay, max_pages, log):
+    """Breadth-first crawl inside the start URL's folder. Returns (raw records, crawl statistics)."""
+    start = urllib.parse.urldefrag(start)[0]
+    scope = start.rsplit("/", 1)[0] + "/"
+    origin = "{0.scheme}://{0.netloc}".format(urllib.parse.urlsplit(start))
+    stats = Counter(); problems = []
+    robots = urllib.robotparser.RobotFileParser()
+    status, _, text = fetch(origin + "/robots.txt")
+    if status == 200:
+        robots.parse(text.splitlines()); log("robots.txt read: %d line(s)" % len(text.splitlines()))
+    else:
+        robots.parse([]); log("robots.txt not found (HTTP %s): nothing is disallowed" % status)
+    queue, seen, records = [(start, "(start)")], {start}, []
+    while queue:
+        url, referrer = queue.pop(0)
+        rel = url[len(scope):] or "index.html"
+        if stats["fetched"] >= max_pages:
+            log("STOP  page limit of %d reached, %d URL(s) left unvisited" % (max_pages, len(queue) + 1))
+            stats["left_unvisited"] = len(queue) + 1; break
+        t = time.monotonic()
+        status, ctype, text = fetch(url)
+        stats["fetched"] += 1
+        if status != 200:
+            stats["failed"] += 1
+            problems.append("HTTP %s for %s (linked from %s)" % (status, rel, referrer))
+            log("FAIL  %-34s HTTP %s (linked from %s)" % (rel, status, referrer)); time.sleep(delay); continue
+        if ctype != "text/html":
+            stats["not_html"] += 1; log("SKIP  %-34s not HTML (%s)" % (rel, ctype)); continue
+        p = PageParser(); p.feed(text)
+        new = 0
+        for href in p.links:
+            link = urllib.parse.urldefrag(urllib.parse.urljoin(url, href))[0]
+            if link in seen:
+                stats["links_already_seen"] += 1; continue
+            seen.add(link)
+            link_rel = link[len(scope):] if link.startswith(scope) else link
+            if not link.startswith(scope):
+                stats["skipped_off_site"] += 1; log("SKIP  %-34s outside the start folder (linked from %s)" % (link_rel, rel))
+            elif not robots.can_fetch(USER_AGENT, link):
+                stats["skipped_robots"] += 1; log("SKIP  %-34s disallowed by robots.txt" % link_rel)
+            else:
+                queue.append((link, rel)); new += 1
+        kind = "page"
+        if p.is_product:
+            rec = dict.fromkeys(RAW_FIELDS, "")
+            rec.update(source_page=rel, name=p.h1, category=p.crumbs[-1] if p.crumbs else "")
+            for label, value in p.pairs:
+                field = FIELD_LABELS.get(" ".join(label.lower().split()).rstrip(":"))
+                if field: rec[field] = value
+                else: stats["unknown_labels"] += 1; log("NOTE  %-34s unknown field label %r ignored" % (rel, label))
+            records.append(rec); stats["product_pages"] += 1; kind = "product"
+        log("GET   %-34s 200 %6d bytes %5.1f ms  %s, %d new link(s)" % (rel, len(text.encode("utf-8")), (time.monotonic() - t) * 1000, kind, new))
+        time.sleep(delay)
+    return records, stats, problems
+
+# ----------------------------------------------------------------------------- cleaning rules
+def squash(s):
+    return " ".join(html.unescape(s or "").replace(" ", " ").split())
+
+def parse_number(text):
+    """'1,249.00' '1.249,00' '69,95' '74.5' -> float. A lone dot is always read as a decimal point."""
+    t = re.sub(r"\s", "", text)
+    if "," in t and "." in t:
+        dec = "," if t.rfind(",") > t.rfind(".") else "."
+        t = t.replace("." if dec == "," else ",", "").replace(dec, ".")
+    elif "," in t:
+        head, tail = t.rsplit(",", 1)
+        t = t.replace(",", "") if (len(tail) == 3 and t.count(",") >= 1 and len(head) <= 3 and head != "0") else t.replace(",", ".")
+    return float(t)
+
+def clean_price(raw):
+    s = squash(raw)
+    num = re.search(r"\d[\d.,\s]*\d|\d", s)
+    if not num: return "", "", "", ["price_missing"]
+    cur = next((code for sign, code in CURRENCY_SIGNS.items() if sign in s), None)
+    m = re.search(r"\b(%s)\b" % "|".join(RATES_TO_BASE), s.upper())
+    if m: cur = m.group(1)
+    amount = parse_number(num.group(0))
+    if not cur: return "", "%.2f" % amount, "", ["currency_unknown"]
+    flags = ["price_converted"] if cur != BASE_CURRENCY else []
+    return "%.2f" % round(amount * RATES_TO_BASE[cur] + 1e-9, 2), "%.2f" % amount, cur, flags
+
+GRAMS = {"kg": 1000.0, "kilogram": 1000.0, "kilograms": 1000.0, "g": 1.0, "gram": 1.0, "grams": 1.0,
+         "lb": 453.59237, "lbs": 453.59237, "oz": 28.349523125}
+
+def clean_weight(raw):
+    s = squash(raw).lower().replace(",", ".")
+    parts = re.findall(r"(\d+(?:\.\d+)?)\s*(kilograms?|kg|grams?|g|lbs?|oz)\b", s)
+    if parts:
+        grams = sum(float(n) * GRAMS[u] for n, u in parts)
+        only_grams = all(u in ("g", "gram", "grams") for _, u in parts)
+        return str(int(round(grams))), ([] if only_grams else ["weight_converted"])
+    if re.search(r"\d", s): return "", ["weight_unit_missing"]
+    return "", ["weight_missing"]
+
+MONTHS = {m: i + 1 for i, m in enumerate(["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"])}
+
+def clean_date(raw):
+    s = squash(raw)
+    if not s: return "", ["date_missing"]
+    flags, ymd = ["date_reformatted"], None
+    def year(y): return int(y) + (2000 if len(y) == 2 else 0)
+    m = re.fullmatch(r"(\d{4})-(\d{2})-(\d{2})", s)
+    if m: ymd, flags = (int(m.group(1)), int(m.group(2)), int(m.group(3))), []
+    if not ymd:
+        m = re.fullmatch(r"(\d{4})[/.](\d{1,2})[/.](\d{1,2})", s)
+        if m: ymd = (int(m.group(1)), int(m.group(2)), int(m.group(3)))
+    if not ymd:
+        m = re.fullmatch(r"(\d{1,2})[/.](\d{1,2})[/.](\d{4}|\d{2})", s)
+        if m:
+            a, b = int(m.group(1)), int(m.group(2))
+            if a <= 12 and b <= 12 and a != b: flags.append("date_assumed_day_first")
+            day, month = (a, b) if (DAY_FIRST or a > 12) and b <= 12 else (b, a)
+            ymd = (year(m.group(3)), month, day)
+    if not ymd:
+        m = re.fullmatch(r"(\d{1,2})[- ]([A-Za-z]{3,9})\.?[-, ]+(\d{4}|\d{2})", s)
+        if m and m.group(2)[:3].lower() in MONTHS: ymd = (year(m.group(3)), MONTHS[m.group(2)[:3].lower()], int(m.group(1)))
+    if not ymd:
+        m = re.fullmatch(r"([A-Za-z]{3,9})\.? (\d{1,2}),? (\d{4})", s)
+        if m and m.group(1)[:3].lower() in MONTHS: ymd = (int(m.group(3)), MONTHS[m.group(1)[:3].lower()], int(m.group(2)))
+    try:
+        return dt.date(*ymd).isoformat(), flags
+    except (TypeError, ValueError):
+        return "", ["date_invalid"]
+
+def clean_stock(raw):
+    s = squash(raw).lower()
+    if not s: return "", "", ["stock_unknown"]
+    n = re.search(r"\d+", s)
+    if re.search(r"out of stock|sold out|^no$", s) or (n and int(n.group(0)) == 0): return "no", "0", []
+    if n: return "yes", n.group(0), []
+    if re.search(r"in.?stock|^yes$|available", s): return "yes", "", []
+    return "", "", ["stock_unknown"]
+
+def brand_key(s):
+    k = re.sub(r"\b(ltd|inc|co|company)\b\.?", "", s.lower().replace("&", " and "))
+    return re.sub(r"[^a-z0-9]", "", k)
+
+BRAND_KEYS = {brand_key(b): b for b in CANONICAL_BRANDS}
+
+def clean_brand(raw):
+    s = squash(raw)
+    if not s: return "", ["brand_missing"]
+    canon = BRAND_KEYS.get(brand_key(s))
+    if canon: return canon, ([] if canon == s else ["brand_normalised"])
+    return s, []                      # unknown brand: kept as written, never forced onto the list
+
+def smart_title(word):
+    if word.upper() in KEEP_UPPER: return word.upper()
+    if word.lower() in KEEP_LOWER: return word.lower()
+    return "-".join(w[:1].upper() + w[1:].lower() for w in word.split("-"))
+
+def clean_name(raw):
+    s = PROMO_SUFFIX.sub("", squash(raw))
+    if s.isupper(): s = " ".join(smart_title(w) for w in s.split(" "))
+    return s, ([] if s == (raw or "") else ["name_tidied"])
+
+def clean_sku(raw):
+    k = re.sub(r"[^A-Z0-9]", "", squash(raw).upper())
+    m = re.fullmatch(r"([A-Z]+)(\d+)", k)
+    sku = "%s-%s" % m.groups() if m else k
+    return sku, ([] if sku == (raw or "") else ["sku_reformatted"])
+
+def clean_record(raw):
+    row = dict.fromkeys(CLEAN_FIELDS, ""); flags = []
+    row["source_page"], row["category"] = raw["source_page"], squash(raw["category"])
+    for field, fn, src in (("sku", clean_sku, "sku"), ("name", clean_name, "name"), ("brand", clean_brand, "brand"),
+                           ("weight_g", clean_weight, "weight"), ("last_updated", clean_date, "updated")):
+        row[field], f = fn(raw[src]); flags += f
+    row["price_usd"], row["price_original"], row["currency_original"], f = clean_price(raw["price"]); flags += f
+    row["in_stock"], row["stock_qty"], f = clean_stock(raw["stock"]); flags += f
+    return row, flags
+
+def merge_duplicates(rows, log):
+    """One row per SKU. The newest dated record wins; its blanks are filled from the other copies."""
+    groups, order = {}, []
+    for n, (row, flags) in enumerate(rows):
+        if row["sku"] not in groups: groups[row["sku"]] = []; order.append(row["sku"])
+        groups[row["sku"]].append((row, flags, n))
+    out, merged = [], 0
+    for sku in order:
+        copies = groups[sku]
+        if len(copies) > 1:
+            copies.sort(key=lambda c: (c[0]["last_updated"], sum(1 for v in c[0].values() if v), -c[2]), reverse=True)
+            row, flags, _ = copies[0]; flags.append("duplicate_merged"); merged += len(copies) - 1
+            prices = {c[0]["price_usd"] for c in copies if c[0]["price_usd"]}
+            if len(prices) > 1: flags.append("duplicate_price_conflict")
+            for other, _, _ in copies[1:]:
+                for k in CLEAN_FIELDS[:-2]:
+                    if not row[k] and other[k]:
+                        row[k] = other[k]
+                        if "filled_from_duplicate" not in flags: flags.append("filled_from_duplicate")
+            log("MERGE %s: kept %s (%s), dropped %s%s" % (
+                sku, row["source_page"], row["last_updated"] or "no date",
+                ", ".join("%s (%s)" % (c[0]["source_page"], c[0]["last_updated"] or "no date") for c in copies[1:]),
+                "; prices differ: " + " vs ".join(sorted(prices)) if len(prices) > 1 else ""))
+        else:
+            row, flags, _ = copies[0]
+        row["flags"] = ";".join(dict.fromkeys(flags))
+        out.append(row)
+    return out, merged
+
+# ----------------------------------------------------------------------------- outputs
+def write_csv(path, fields, rows):
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=fields, extrasaction="ignore"); w.writeheader(); w.writerows(rows)
+
+def median(values):
+    v = sorted(values); n = len(v)
+    return None if not n else (v[n // 2] if n % 2 else (v[n // 2 - 1] + v[n // 2]) / 2.0)
+
+REPORT_CSS = """:root{color-scheme:light dark;--bg:#fff;--ink:#14201a;--mute:#5b6a62;--line:#dfe4de;--acc:#0f7a43;--soft:#e8f3ec;--warn:#9a5b00}
+@media (prefers-color-scheme:dark){:root{--bg:#161d19;--ink:#e9efea;--mute:#9aa8a0;--line:#26302a;--acc:#35c979;--soft:#15251c;--warn:#e0a84a}}
+body{margin:0;padding:20px;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:28px 0 8px}p{margin:4px 0;color:var(--mute)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:16px 0}
+.kpi{border:1px solid var(--line);border-radius:10px;padding:10px 12px}.kpi b{display:block;font-size:24px}.kpi span{color:var(--mute);font-size:13px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:600}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.bar{display:inline-block;height:10px;border-radius:3px;background:var(--acc);vertical-align:middle;min-width:2px}.warn{color:var(--warn)}code{font-size:13px}"""
+
+def write_report(path, title, note, started, seconds, stats, problems, raw_n, review, clean, merged):
+    e = html.escape
+    flag_counts = Counter(f for r in clean for f in r["flags"].split(";") if f)
+    top = max(flag_counts.values()) if flag_counts else 1
+    cats = {}
+    for r in clean: cats.setdefault(r["category"], []).append(r)
+    h = ['<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">',
+         '<link rel="icon" href="data:,"><title>%s</title><style>%s</style></head><body>' % (e(title), REPORT_CSS),
+         "<h1>%s</h1><p>%s</p><p>Run started %s, finished in %.2f s. Generated by catalogue_cleaner; every number below is counted from this run.</p>" % (e(title), e(note), e(started), seconds),
+         '<div class="kpis">']
+    for value, label in ((stats["fetched"], "pages requested"), (raw_n, "product records found"), (merged, "duplicates merged"),
+                         (len(review), "rows held for review"), (len(clean), "clean rows delivered"),
+                         (sum(1 for r in clean if any(f in ATTENTION for f in r["flags"].split(";"))), "clean rows with an open question")):
+        h.append('<div class="kpi"><b>%s</b><span>%s</span></div>' % (value, label))
+    h.append('</div><h2>What the clean-up did</h2><div class="scroll"><table><tr><th>Rule</th><th class="n">Rows</th><th></th><th>Flag on the row</th></tr>')
+    for flag, n in flag_counts.most_common():
+        h.append('<tr><td%s>%s</td><td class="n">%d</td><td><span class="bar" style="width:%dpx"></span></td><td><code>%s</code></td></tr>' % (
+            ' class="warn"' if flag in ATTENTION else "", e(FLAG_TEXT.get(flag, flag)), n, round(120.0 * n / top), flag))
+    h.append('</table></div><p>Rules in amber leave a question open for a person; the others are finished fixes.</p>')
+    h.append('<h2>By category</h2><div class="scroll"><table><tr><th>Category</th><th class="n">Rows</th><th class="n">With a price</th><th class="n">Median price (%s)</th><th class="n">In stock</th><th class="n">Total weight known (kg)</th></tr>' % BASE_CURRENCY)
+    for cat in sorted(cats):
+        rs = cats[cat]; prices = [float(r["price_usd"]) for r in rs if r["price_usd"]]
+        med = median(prices)
+        h.append('<tr><td>%s</td><td class="n">%d</td><td class="n">%d</td><td class="n">%s</td><td class="n">%d</td><td class="n">%.1f</td></tr>' % (
+            e(cat), len(rs), len(prices), "%.2f" % med if med is not None else "-", sum(1 for r in rs if r["in_stock"] == "yes"),
+            sum(int(r["weight_g"]) for r in rs if r["weight_g"]) / 1000.0))
+    h.append("</table></div><p>Prices in %s at the fixed rates in the job config (%s). These are example rates, not market rates.</p>" % (
+        BASE_CURRENCY, ", ".join("1 %s = %.2f %s" % (c, r, BASE_CURRENCY) for c, r in RATES_TO_BASE.items() if c != BASE_CURRENCY)))
+    h.append('<h2>Rows with an open question</h2><div class="scroll"><table><tr><th>SKU</th><th>Name</th><th>Question</th><th>Page</th></tr>')
+    for r in clean:
+        qs = [FLAG_TEXT[f] for f in r["flags"].split(";") if f in ATTENTION]
+        if qs: h.append("<tr><td>%s</td><td>%s</td><td>%s</td><td><code>%s</code></td></tr>" % (e(r["sku"]), e(r["name"]), e("; ".join(qs)), e(r["source_page"])))
+    h.append('</table></div><h2>Held for review (not in the clean file)</h2><div class="scroll"><table><tr><th>Name</th><th>Reason</th><th>Page</th></tr>')
+    for r in review:
+        h.append("<tr><td>%s</td><td>%s</td><td><code>%s</code></td></tr>" % (e(r["name"]), e(r["reason"]), e(r["source_page"])))
+    if not review: h.append('<tr><td colspan="3">None.</td></tr>')
+    h.append("</table></div><h2>Crawl notes</h2><ul>")
+    h.append("<li>%d page(s) requested, %d failed, %d product page(s) parsed.</li>" % (stats["fetched"], stats["failed"], stats["product_pages"]))
+    h.append("<li>%d link(s) skipped because robots.txt disallows them; %d link(s) to other sites not followed.</li>" % (stats["skipped_robots"], stats["skipped_off_site"]))
+    for p in problems: h.append('<li class="warn">%s</li>' % e(p))
+    h.append("</ul></body></html>")
+    with open(path, "w", encoding="utf-8") as f: f.write("\n".join(h) + "\n")
+
+# ----------------------------------------------------------------------------- main
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("--start", required=True, help="first page to fetch; the crawl stays inside its folder")
+    ap.add_argument("--out", default="output", help="folder for the result files")
+    ap.add_argument("--delay", type=float, default=0.2, help="seconds to wait between requests")
+    ap.add_argument("--max-pages", type=int, default=500)
+    ap.add_argument("--ext", default=".csv", help="extension of the table files (the demo site publishes them as .csv.txt)")
+    ap.add_argument("--title", default="Catalogue clean-up report")
+    ap.add_argument("--note", default="")
+    a = ap.parse_args()
+    os.makedirs(a.out, exist_ok=True)
+    log = Log(os.path.join(a.out, "run_log.txt"))
+    started = dt.datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S %z"); t0 = time.monotonic()
+    log("catalogue_cleaner started %s, Python %s" % (started, sys.version.split()[0]))
+    log("start=%s delay=%.2fs max_pages=%d base_currency=%s day_first=%s" % (a.start, a.delay, a.max_pages, BASE_CURRENCY, DAY_FIRST))
+    raw, stats, problems = crawl(a.start, a.delay, a.max_pages, log)
+    log("crawl done: %d requested, %d failed, %d product record(s)" % (stats["fetched"], stats["failed"], len(raw)))
+    write_csv(os.path.join(a.out, "raw_records" + a.ext), RAW_FIELDS, raw)
+
+    cleaned, review = [], []
+    for rec in raw:
+        row, flags = clean_record(rec)
+        if not row["sku"]:
+            review.append(dict(rec, reason="No SKU on the page: the record cannot be matched or de-duplicated"))
+            log("HOLD  %s: no SKU, sent to needs_review" % rec["source_page"])
+        elif not row["name"]:
+            review.append(dict(rec, reason="No product name on the page"))
+            log("HOLD  %s: no name, sent to needs_review" % rec["source_page"])
+        else:
+            cleaned.append((row, flags))
+    clean, merged = merge_duplicates(cleaned, log)
+    clean.sort(key=lambda r: r["sku"])
+    write_csv(os.path.join(a.out, "clean_catalogue" + a.ext), CLEAN_FIELDS, clean)
+    write_csv(os.path.join(a.out, "needs_review" + a.ext), ["reason"] + RAW_FIELDS, review)
+
+    flag_counts = Counter(f for r in clean for f in r["flags"].split(";") if f)
+    for flag, n in sorted(flag_counts.items()): log("RULE  %-26s %3d row(s)" % (flag, n))
+    seconds = time.monotonic() - t0
+    write_report(os.path.join(a.out, "report.html"), a.title, a.note, started, seconds, stats, problems, len(raw), review, clean, merged)
+    summary = [("started", started), ("seconds", "%.2f" % seconds), ("delay_seconds", "%.2f" % a.delay),
+               ("pages_requested", stats["fetched"]), ("pages_failed", stats["failed"]),
+               ("links_skipped_robots", stats["skipped_robots"]), ("links_skipped_off_site", stats["skipped_off_site"]),
+               ("product_records", len(raw)), ("duplicates_merged", merged), ("held_for_review", len(review)),
+               ("clean_rows", len(clean)),
+               ("clean_rows_open_question", sum(1 for r in clean if any(f in ATTENTION for f in r["flags"].split(";"))))]
+    summary += [("rule_" + f, n) for f, n in sorted(flag_counts.items())]
+    with open(os.path.join(a.out, "run_summary.txt"), "w", encoding="utf-8") as f:
+        f.writelines("%s=%s\n" % kv for kv in summary)
+    log("wrote raw_records%s (%d), clean_catalogue%s (%d), needs_review%s (%d), report.html, run_summary.txt" % (
+        a.ext, len(raw), a.ext, len(clean), a.ext, len(review)))
+    log("finished in %.2f s" % seconds)
+    log.close()
+    return 0 if clean else 2
+
+if __name__ == "__main__":
+    sys.exit(main())

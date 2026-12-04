@@ -1,0 +1,25 @@
+/* theme: desktop only, fixed 1200px, small type */
+body{font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:17px;color:#444;background:#efe9df;min-width:1200px}
+#page{width:1200px;margin:0 auto;background:#fff}
+#topbar{background:#3b2a20;color:#e9d9c5;font-size:11px;padding:4px 20px;text-align:right}
+#topbar a{color:#e9d9c5;margin-left:9px;font-size:11px}
+#header{height:70px;padding:0 20px;border-bottom:1px solid #ddd}
+#logo{float:left;font:bold 26px/70px Georgia,serif;color:#3b2a20}
+#nav{float:right;line-height:70px}
+#nav a{color:#7a4a2c;text-decoration:none;font-size:12px;margin-left:11px}
+#promo{background:#c4704a;color:#fff;text-align:center;font-size:15px;line-height:22px;padding:24px 10px}
+#hero{position:relative}
+#hero img{display:block;width:1200px}
+#hero .cap{position:absolute;left:40px;top:60px;width:430px;background:rgba(255,255,255,.88);padding:22px}
+#hero h1{font:bold 34px/38px Georgia,serif;color:#3b2a20;margin-bottom:10px}
+.btn{display:inline-block;background:#c4704a;color:#fff;font-size:11px;padding:3px 8px;text-decoration:none;margin-top:10px}
+.sec{padding:26px 20px;overflow:hidden}
+.sec h2{font:bold 22px/26px Georgia,serif;color:#3b2a20;margin-bottom:14px}
+.col3{float:left;width:366px;margin-right:21px}.col3.last{margin-right:0}
+.col3 img{width:366px;display:block;margin-bottom:8px}
+.col3 h3{font-size:15px;color:#3b2a20;margin-bottom:4px}
+.gal img{float:left;width:186px;margin:0 7px 7px 0}
+table.hours{width:560px;float:left}table.hours td{border-bottom:1px solid #eee;padding:3px 6px;font-size:12px}
+#visit{float:right;width:540px}
+#footer{background:#3b2a20;color:#cbb9a3;font-size:10px;padding:14px 20px}
+#footer a{color:#cbb9a3;margin-right:8px}

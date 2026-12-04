@@ -1,0 +1,65 @@
+source_page,category,name,sku,brand,price,weight,stock,updated
+products/cookware-01.html,Stoves & Cookware,TRAIL KETTLE 1.2 L,qf-1001,quillhaven,EUR 56.45,233 g,8 left,30/06/2026
+products/cookware-02.html,Stoves & Cookware,  Nesting   Pot Set ,QF 1002,OSSA & PINE,£ 106.40,406g,15,29 Jul 2026
+products/cookware-03.html,Stoves & Cookware,Folding Twig Stove - NEW!, QF1003 ,Tarnlight Co.,36.20 USD,"0,58 kg",in-stock: 22,"August 27, 2026"
+products/cookware-04.html,Stoves & Cookware,Titanium Mug 450 ml,qf_1004,Brackenfold,"€86,15",752 grams,In stock (29),2026/09/25
+products/cookware-05.html,Stoves & Cookware,Windshield Panel,QF-1005,quillhaven,USD 15.95,0.925KG,36 left,24.10.2026
+products/cookware-06.html,Stoves & Cookware,Camp Skillet 20 cm,QF-1006,OSSA & PINE,"65,90 €",2 lb 7 oz,No,22-Nov-26
+products/cookware-07.html,Stoves & Cookware,SPORK TRIO,qf-1007,Tarnlight Co.,115.85 GBP,45 oz,in-stock: 10,00/00/0000
+products/cookware-08.html,Stoves & Cookware,  Pour-Over   Coffee Dripper ,QF 1008,Brackenfold,$45.65,1.44 kg,In stock (17),23/07/2026
+products/shelter-15.html,Shelter & Sleep,Two-Person Ridge Tent - NEW!, QF1015 ,Ossa & Pine,34.85,94 oz,in-stock: 26,15/08/2026
+products/shelter-16.html,Shelter & Sleep,Solo Bivvy Shelter,qf_1016,Tarnlight,"€84,80",2.83 kg,In stock (33),13 Sep 2026
+products/shelter-17.html,Shelter & Sleep,Tarp 3 m x 3 m,QF-1017,BRACKENFOLD,GBP 14.60,3001 g,,"October 12, 2026"
+products/shelter-18.html,Shelter & Sleep,Groundsheet Footprint,QF-1018,,$ 64.55,3174g,No,2026/11/10
+products/shelter-19.html,Shelter & Sleep,THREE-SEASON SLEEPING BAG,qf-1019,Ossa & Pine,€ 1294.50,"3,35 kg",in-stock: 14,12.06.2026
+products/shelter-20.html,Shelter & Sleep,  Inflatable   Sleep Mat ,QF 1020,Tarnlight,$44.30,120 grams,In stock (21),11-Jul-26
+products/shelter-21.html,Shelter & Sleep,Camp Pillow - NEW!, QF1021 ,BRACKENFOLD,EUR 94.25,0.293KG,28 left,31/02/2026
+products/shelter-22.html,Shelter & Sleep,Alloy Tent Peg Set,qf_1022,Quill Haven,£ 24.05,1 lb 0 oz,35,07/09/2026
+products/lighting-29.html,Lighting & Power,LED Headlamp 300,QF-1029,Tarn-Light,EUR 13.25,1.677KG,4 left,30/09/2026
+products/lighting-30.html,Lighting & Power,Lantern USB Rechargeable,QF-1030,Bracken Fold,$ 63.20,4 lb 1 oz,No,
+products/lighting-31.html,Lighting & Power,CLIP LIGHT PAIR,qf-1031,Quillhaven Inc,€ 113.15,71 oz,in-stock: 18,"November 27, 2026"
+products/lighting-32.html,Lighting & Power,  Solar   Panel 10 W ,QF 1032,Ossa & Pine,£42.95,2.20 kg,In stock (25),2026/06/29
+products/lighting-33.html,Lighting & Power,Power Bank 10000 - NEW!, QF1033 ,Tarn-Light,Call for price,2369 g,32 left,28.07.2026
+products/lighting-34.html,Lighting & Power,Candle Lantern,qf_1034,Bracken Fold,"22,70 €",2542g,,26-Aug-26
+products/lighting-35.html,Lighting & Power,String Lights 5 m,QF-1035,Quillhaven Inc,72.65 USD,"2,71 kg",in-stock: 6,2026-09-24
+products/lighting-36.html,Lighting & Power,Signal Whistle Light,QF-1036,Ossa & Pine,"€122,60",2888 grams,Out of stock,23/10/2026
+products/packs-43.html,Packs & Storage,DAY PACK 22 L,qf-1043,brackenfold ltd.,111.80 USD,"0,70 kg",in-stock: 22,15/11/2026
+products/packs-44.html,Packs & Storage,  Trek   Pack 55 L ,QF 1044,Quillhaven,41.60,872 grams,In stock (29),17 Jun 2026
+products/packs-45.html,Packs & Storage,Dry Bag 10 L - NEW!, QF1045 ,Ossa and Pine,USD 91.55,1.045KG,36 left,"July 16, 2026"
+products/packs-46.html,Packs & Storage,Stuff Sack Trio,qf_1046,TARNLIGHT,"21,35 €",2 lb 11 oz,3,00/00/0000
+products/packs-47.html,Packs & Storage,Hip Belt Pouch,QF-1047,brackenfold ltd.,71.30 GBP,49 oz,in-stock: 10,12.09.2026
+products/packs-48.html,Packs & Storage,Rain Cover XL,QF-1048,Quillhaven,$121.25,1.56 kg,Out of stock,11-Oct-26
+products/packs-49.html,Packs & Storage,COMPRESSION STRAP PAIR,qf-1049,Ossa and Pine,EUR 51.05,1737 g,24 left,2026-11-09
+products/packs-50.html,Packs & Storage,  Gear   Loft Organiser ,QF 1050,TARNLIGHT,$ 101.00,TBC,31,11/06/2026
+products/clearance-04.html,Clearance,Titanium Mug 450 ml - CLEARANCE,QF-1004,Brackenfold,EUR 68.92,752 grams,In stock (29),2026-10-04
+products/clearance-11.html,Clearance,Collapsible Bowl Pair - CLEARANCE,qf-1011,Tarnlight,"€60,28","1,96 kg",in-stock: 38,2026-10-09
+products/clearance-16.html,Clearance,Solo Bivvy Shelter - CLEARANCE,QF-1016,Tarnlight,EUR 84.80,2.83 kg,In stock (33),22.09.2026
+products/clearance-23.html,Clearance,Guy Line Kit 20 m - CLEARANCE,qf-1023,Ossa & Pine,$74.00,23 oz,in-stock: 2,27.09.2026
+products/clearance-29.html,Clearance,LED Headlamp 300 - CLEARANCE,qf-1029,Tarnlight,"10,60 €",1.677KG,4 left,2026/10/09
+products/clearance-36.html,Clearance,Signal Whistle Light - CLEARANCE,QF 1036,Ossa & Pine,EUR 98.08,2888 grams,Out of stock,2026/10/14
+products/clearance-43.html,Clearance,Day Pack 22 L - CLEARANCE, QF1043 ,Brackenfold,$111.80,"0,70 kg",in-stock: 22,2026/11/24
+products/clearance-55.html,Clearance,Repair Patch Kit - CLEARANCE, QF1055 ,Brackenfold,$110.45,98 oz,in-stock: 26,25 Oct 2026
+products/cookware-09.html,Stoves & Cookware,Canister Stand - NEW!, QF1009 ,quillhaven,Call for price,1617 g,24 left,21 Aug 2026
+products/cookware-10.html,Stoves & Cookware,Cutting Board & Knife Set,qf_1010,OSSA & PINE,$ 25.40,1790g,31,"September 19, 2026"
+products/cookware-11.html,Stoves & Cookware,Collapsible Bowl Pair,QF-1011,Tarnlight Co.,€ 75.35,"1,96 kg",in-stock: 38,2026/10/18
+products/cookware-12.html,Stoves & Cookware,Spice Tin Set,QF-1012,Brackenfold,£125.30,,Out of stock,16.11.2026
+products/cookware-13.html,Stoves & Cookware,LONG-HANDLE SPOON,qf-1013,quillhaven,USD 55.10,2.309KG,12 left,18-Jun-26
+products/cookware-14.html,Stoves & Cookware,  Enamel   Plate 24 cm ,QF 1014,OSSA & PINE,"105,05 €",5 lb 8 oz,19,2026-07-17
+products/shelter-23.html,Shelter & Sleep,Guy Line Kit 20 m,QF-1023,Ossa & Pine,74.00 USD,23 oz,in-stock: 2,6 Oct 2026
+products/shelter-24.html,Shelter & Sleep,Hammock Single,QF-1024,Tarnlight,"€123,95",0.81 kg,Out of stock,"November 4, 2026"
+products/shelter-25.html,Shelter & Sleep,BUG NET CANOPY,-,BRACKENFOLD,USD 53.75,985 g,16 left,2026/06/06
+products/shelter-26.html,Shelter & Sleep,  Seam   Sealer 60 ml ,QF 1026,Quill Haven,"103,70 €",1158g,23,05.07.2026
+products/shelter-27.html,Shelter & Sleep,Pole Repair Sleeve - NEW!, QF1027 ,Ossa & Pine,33.50 GBP,,in-stock: 30,3-Aug-26
+products/shelter-28.html,Shelter & Sleep,Sleeping Bag Liner,qf_1028,Tarnlight,$83.45,1504 grams,In stock (37),2026-09-01
+products/lighting-37.html,Lighting & Power,SPARE BATTERY CASE,qf-1037,Tarn-Light,GBP 52.40,3.061KG,20 left,21 Nov 2026
+products/lighting-38.html,Lighting & Power,  Tent   Loft Light ,QF 1038,Bracken Fold,"$ 1,282.35",740,27,"June 23, 2026"
+products/lighting-39.html,Lighting & Power,Hand-Crank Torch - NEW!, QF1039 ,Quillhaven Inc,€ 32.15,120 oz,in-stock: 34,2026/07/22
+products/lighting-40.html,Lighting & Power,USB Cable Trio,qf_1040,Ossa & Pine,$82.10,0.18 kg,In stock (1),20.08.2026
+products/lighting-41.html,Lighting & Power,Reflective Marker Set,QF-1041,,EUR 11.90,353 g,8 left,18-Sep-26
+products/lighting-42.html,Lighting & Power,Beacon Strobe,QF-1042,Bracken Fold,£ 61.85,526g,No,2026-10-17
+products/packs-51.html,Packs & Storage,Bottle Holster - NEW!, QF1051 ,brackenfold ltd.,€ 30.80,"2,08 kg",,10 Jul 2026
+products/packs-52.html,Packs & Storage,Map Case,,Quillhaven,£80.75,2256 grams,In stock (5),"August 8, 2026"
+products/packs-53.html,Packs & Storage,Mesh Laundry Bag,QF-1053,Ossa and Pine,USD 10.55,2.429KG,12 left,2026/09/06
+products/packs-54.html,Packs & Storage,Roll-Top Pannier,QF-1054,TARNLIGHT,"60,50 €",5 lb 12 oz,No,05.10.2026
+products/packs-55.html,Packs & Storage,REPAIR PATCH KIT,qf-1055,brackenfold ltd.,110.45 USD,98 oz,in-stock: 26,3-Nov-26
+products/packs-56.html,Packs & Storage,  Carabiner   Set ,QF 1056,Quillhaven,"€40,25",2.95 kg,In stock (33),2026-06-05

@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Custom web tool or dashboard - Gerrie Roodt</title>
+<meta name="description" content="One web tool built around one repeated task in your business: bookings, jobs, stock, requests. Try the live booking tracker demo.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 34 34%27%3E%3Crect width=%2734%27 height=%2734%27 rx=%279%27 fill=%27%230f7a43%27/%3E%3Cpath d=%27M5 20c8 5 16 5 24 0-8-2.4-16-2.4-24 0Z%27 fill=%27%23fff%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/upwork.css"><link rel="stylesheet" href="tool.css"></head><body>
+<header class="top"><div class="wrap"><a class="brand" href="../">Gerrie Roodt <span>/ builds</span></a>
+<nav><a href="../#products">Products</a><a href="../#how">How it works</a><a href="https://www.upwork.com/freelancers/~014e9e395b6da03f6e" rel="noopener">Hire on Upwork</a></nav></div></header>
+<main class="wrap">
+
+<section class="hero">
+  <span class="tag">Custom web tool or dashboard</span>
+  <h1>One tool, built around the one task your team repeats every day</h1>
+  <p>Bookings, job cards, stock counts, client requests: if it lives in a spreadsheet that three people edit and nobody trusts, it can be a small web tool with a login, a clear screen and an export. Built in PHP or Python on a real database, installed on your own hosting.</p>
+  <a class="btn" href="#demo">Try the live demo</a>
+  <a class="btn ghost" href="#tiers">See what each tier includes</a>
+</section>
+
+<ul class="lead-list">
+  <li><b>Shaped to your task</b><span>Your fields, your statuses, your rules (for example: a departure cannot be overbooked). Not a general product you bend your work around.</span></li>
+  <li><b>Yours to keep</b><span>Runs on your hosting, with your database. No monthly fee to me and no account on somebody else's platform.</span></li>
+  <li><b>Tested before you see it</b><span>Every screen is checked in a real browser at desktop and phone size before delivery.</span></li>
+  <li><b>AI-assisted, human-reviewed</b><span>Work is produced with an AI build system and checked by Gerrie Roodt before it reaches you.</span></li>
+</ul>
+
+<h2 id="demo">Live demo: a booking tracker</h2>
+<p class="sub">Saltmarsh Kayak Co. is an invented business and every booking below is sample data with made-up names. Go ahead and use it: add a booking, edit one, cancel one, try to overbook a departure, export the list.</p>
+
+<section class="demo" aria-label="Booking tracker demo">
+  <div class="bt-bar">
+    <div class="bt-id">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="var(--soft)"/><path d="M5 20c8 5 16 5 24 0-8-2.4-16-2.4-24 0Z" fill="var(--acc)"/><path d="M11 9l12 15" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"/><ellipse cx="10.2" cy="8" rx="2" ry="3.2" transform="rotate(-38 10.2 8)" fill="var(--ink)"/><ellipse cx="23.8" cy="25" rx="2" ry="3.2" transform="rotate(-38 23.8 25)" fill="var(--ink)"/></svg>
+      <div>Saltmarsh Kayak Co. <small>Bookings desk (demo business, sample data)</small></div>
+    </div>
+    <div class="bt-actions">
+      <button type="button" class="bt-btn primary" id="bt-new">+ New booking</button>
+      <button type="button" class="bt-btn" id="bt-csv">Export CSV</button>
+      <button type="button" class="bt-btn" id="bt-reset">Reset demo</button>
+    </div>
+  </div>
+
+  <div class="bt-body">
+    <div class="bt-stats" id="bt-stats" aria-live="polite"></div>
+    <p class="bt-cap">Figures are for the week shown and are worked out in your browser from the bookings below. Cancelled bookings are not counted.</p>
+
+    <div class="bt-nav">
+      <h3 id="bt-weeklabel">Week</h3>
+      <button type="button" class="bt-btn" id="bt-prev" aria-label="Previous week">&larr; Previous</button>
+      <button type="button" class="bt-btn" id="bt-this">This week</button>
+      <button type="button" class="bt-btn" id="bt-next" aria-label="Next week">Next &rarr;</button>
+    </div>
+    <div class="bt-week" id="bt-week"></div>
+
+    <div class="bt-filters">
+      <label class="bt-field q">Search name, note or reference<input type="search" id="bt-q" placeholder="e.g. Hollis, birthday, B1012" autocomplete="off"></label>
+      <label class="bt-field">Tour<select id="bt-ftour"><option value="">All tours</option></select></label>
+      <label class="bt-field">Status<select id="bt-fstatus"><option value="">Any status</option><option value="confirmed">Confirmed</option><option value="pending">Pending</option><option value="cancelled">Cancelled</option></select></label>
+      <label class="bt-field">List shows<select id="bt-range"><option value="week">The week shown</option><option value="upcoming">Today onwards</option><option value="all">All dates</option></select></label>
+      <button type="button" class="bt-btn" id="bt-clear">Clear filters</button>
+    </div>
+    <div class="bt-meta"><span id="bt-count" aria-live="polite"></span><span>Export CSV saves exactly the rows listed here.</span></div>
+    <div class="bt-tablewrap" id="bt-tablewrap">
+      <table class="bt-table">
+        <thead><tr><th>Ref</th><th>Date</th><th>Time</th><th>Tour</th><th>Booked by</th><th>Guests</th><th>Status</th><th>Note</th><th><span class="bt-ref" style="position:absolute;clip:rect(0 0 0 0)">Actions</span></th></tr></thead>
+        <tbody id="bt-rows"></tbody>
+      </table>
+    </div>
+    <p class="bt-none" id="bt-none" hidden>No bookings match. Change the filters, pick another week, or add a booking.</p>
+  </div>
+
+  <div class="bt-foot"><span id="bt-store">This demo needs JavaScript.</span><span>Plain HTML, CSS and JavaScript. No libraries, no tracking.</span></div>
+
+  <dialog class="bt-dialog" id="bt-dialog" aria-labelledby="bt-dtitle">
+    <form id="bt-form" novalidate>
+      <h3 id="bt-dtitle">New booking</h3>
+      <input type="hidden" id="f-id">
+      <label class="bt-field full">Booked by (person or group)<input type="text" id="f-name" maxlength="60" autocomplete="off" required></label>
+      <label class="bt-field full">Tour<select id="f-tour"></select></label>
+      <label class="bt-field">Date<input type="date" id="f-date" required></label>
+      <label class="bt-field">Guests<input type="number" id="f-guests" min="1" max="12" step="1" inputmode="numeric" required></label>
+      <p class="bt-hint" id="f-seats"></p>
+      <label class="bt-field">Status<select id="f-status"><option value="confirmed">Confirmed</option><option value="pending">Pending</option><option value="cancelled">Cancelled</option></select></label>
+      <label class="bt-field">Note (optional)<input type="text" id="f-note" maxlength="140" autocomplete="off"></label>
+      <p class="bt-err" id="bt-err" role="alert"></p>
+      <div class="bt-dbtns">
+        <button type="button" class="bt-btn left" id="f-cancel" hidden>Cancel this booking</button>
+        <button type="button" class="bt-btn" id="f-close">Close</button>
+        <button type="submit" class="bt-btn primary" id="f-save">Save booking</button>
+      </div>
+    </form>
+  </dialog>
+</section>
+<div class="bt-toast" id="bt-toast" role="status" aria-live="polite"></div>
+
+<p class="note"><b>What this demo is, and is not.</b> It runs entirely in your browser and keeps its data in your browser's own storage (localStorage) on this device. Nothing you type is sent anywhere, nobody else sees it, and "Reset demo" puts the sample data back. A tool built for a client is different under the hood: PHP or Python on the server, a real database (SQLite or MySQL), logins, and data shared by everyone on the team. The screens and the behaviour are what the demo is here to show.</p>
+
+<h2>What you can check in the demo</h2>
+<div class="two">
+  <div class="card"><h3>Everyday work</h3><ul>
+    <li>Add a booking from the button or from the + on any day</li>
+    <li>Click a booking in the week view or the list to edit it</li>
+    <li>Cancel a booking: it stays on record and its seats are released; restore it later</li>
+    <li>Move between weeks; the summary row follows the week shown</li>
+  </ul></div>
+  <div class="card"><h3>Rules and data</h3><ul>
+    <li>Each departure has a seat limit: try 12 guests on a Sunrise paddle</li>
+    <li>Search and filter by tour or status; the week view and the list follow</li>
+    <li>Export CSV opens in Excel, Google Sheets or LibreOffice</li>
+    <li>Reload the page: your changes are still there</li>
+  </ul></div>
+</div>
+
+<h2 id="tiers">Three tiers, by scope</h2>
+<p class="sub">Pick by how much the tool has to do. If your task sits between two tiers, say so in your first message and I will tell you which one fits before any contract starts.</p>
+<div class="tiers">
+  <div class="tier"><h3>Starter</h3><span class="days">Delivery in 4 days · 1 revision round</span>
+    <p class="for">One screen for one kind of record: a clean replacement for a shared spreadsheet.</p>
+    <h4>Includes</h4><ul>
+      <li>One record type (for example bookings) with add, edit, cancel</li>
+      <li>List with search, filters and sorting</li>
+      <li>Your validation rules on the form</li>
+      <li>CSV export</li>
+      <li>One shared login</li>
+      <li>SQLite database, installed on your hosting</li>
+      <li>Works on desktop and phone</li>
+    </ul>
+    <h4>Not included</h4><ul><li>Separate user accounts or roles</li><li>E-mail notifications, payments, integrations</li><li>Importing your old data</li></ul>
+  </div>
+  <div class="tier"><h3>Standard</h3><span class="days">Delivery in 7 days · 2 revision rounds</span>
+    <p class="for">A small working system: several linked record types, a calendar or dashboard, and named users.</p>
+    <h4>Includes</h4><ul>
+      <li>Everything in Starter</li>
+      <li>Up to 3 linked record types (for example bookings, customers, tours)</li>
+      <li>Calendar or week view and a dashboard with live totals</li>
+      <li>User accounts with two roles (for example staff and manager)</li>
+      <li>E-mail notifications through your own mail account</li>
+      <li>CSV import of your existing data, and export</li>
+      <li>SQLite or MySQL</li>
+    </ul>
+    <h4>Not included</h4><ul><li>Online payments</li><li>Links to outside services</li><li>Customer-facing public pages</li></ul>
+  </div>
+  <div class="tier"><h3>Premium</h3><span class="days">Delivery in 12 days · 3 revision rounds</span>
+    <p class="for">The tool your operation runs on: more data, reporting, one outside connection, and a full hand-over.</p>
+    <h4>Includes</h4><ul>
+      <li>Everything in Standard</li>
+      <li>Up to 6 linked record types</li>
+      <li>Roles and permissions per screen, with a change history</li>
+      <li>Reports with charts, and PDF or print output</li>
+      <li>One connection to an outside service (for example a payment provider, a calendar or a spreadsheet)</li>
+      <li>A customer-facing page such as a booking request form</li>
+      <li>Scheduled database backup and a written hand-over guide</li>
+    </ul>
+    <h4>Not included</h4><ul><li>Native phone apps</li><li>Hosting or domain costs</li><li>Open-ended maintenance after delivery</li></ul>
+  </div>
+</div>
+
+<h2>What you send</h2>
+<div class="two">
+  <div class="card"><h3>To scope it</h3><ul>
+    <li>The task in your own words: who does it, how often, and what goes wrong today</li>
+    <li>The spreadsheet, form or paper sheet you use now (blank or with sample rows; remove anything private)</li>
+    <li>The rules that matter: limits, statuses, who may change what</li>
+    <li>Who will use the tool, and on which devices</li>
+  </ul></div>
+  <div class="card"><h3>To build and install it</h3><ul>
+    <li>Your logo and colours, if the tool should carry them</li>
+    <li>Where it will run: your hosting plan or server, and whether it has PHP or Python</li>
+    <li>Access for installation, shared inside the Upwork contract when the work starts</li>
+    <li>One person who can answer questions and sign off each revision round</li>
+  </ul></div>
+</div>
+
+<h2>How ordering works on Upwork</h2>
+<ol class="steps">
+  <li><b>Message me on Upwork</b><span>Describe the task and attach what you use today. Everything stays in Upwork messages.</span></li>
+  <li><b>Scope in writing</b><span>I reply with the tier that fits, the list of screens and fields, and what is not included.</span></li>
+  <li><b>Contract on Upwork</b><span>You start the fixed-scope contract there. Payment and its protection are handled by Upwork.</span></li>
+  <li><b>Build and preview</b><span>You get a working preview to click through, then your revision rounds.</span></li>
+  <li><b>Install and hand over</b><span>The tool goes onto your hosting with its source code and a short how-to.</span></li>
+</ol>
+
+<h2>Questions</h2>
+<div class="faq">
+  <details><summary>Is the demo the product I would get?</summary><p>It shows the kind of screens and behaviour you get: forms with your rules, a calendar, filters, totals and an export. Your tool is built for your task and runs on a server with a database, so the whole team sees the same data. The demo keeps its data in one browser so that anyone can try it without an account.</p></details>
+  <details><summary>Where does my data live?</summary><p>On your own hosting, in your own database. I do not host client tools and I keep no copy of your data after hand-over.</p></details>
+  <details><summary>PHP or Python, SQLite or MySQL: which one?</summary><p>Whichever fits where the tool will run. Ordinary shared hosting usually means PHP with MySQL or SQLite. A VPS or an office server can run either. You do not need to decide: tell me what hosting you have and I will propose the stack in the written scope.</p></details>
+  <details><summary>Can it take over the data in my spreadsheet?</summary><p>Yes, from the Standard tier: your existing rows are imported from CSV as part of the build. In Starter the tool begins empty.</p></details>
+  <details><summary>How is AI used?</summary><p>The work is AI-assisted and human-reviewed. An AI build system writes and tests code under my direction; I review the result, test it in a browser on desktop and phone, and I am the one who answers for it.</p></details>
+  <details><summary>What happens after delivery?</summary><p>You receive the source code and a how-to. Fixes for anything that does not match the agreed scope are part of the job. New features later are a new, separately scoped contract on Upwork.</p></details>
+  <details><summary>Can we talk outside Upwork?</summary><p>No. Messages, files, contracts and payment all go through Upwork. It keeps a record for both of us and it is what Upwork's terms require.</p></details>
+</div>
+
+<div class="note cta">
+  <p><b>Have a task in mind?</b> Send one message on Upwork with what you do today and what you wish it did. You get a written scope back before anything is agreed.</p>
+  <a class="btn" href="https://www.upwork.com/freelancers/~014e9e395b6da03f6e" rel="noopener">Message me on Upwork</a>
+</div>
+
+</main>
+<footer><div class="wrap">Work is produced with an AI build system and checked by Gerrie Roodt before delivery (AI-assisted, human-reviewed). Orders, messages and payment go through Upwork only. Saltmarsh Kayak Co. is an invented demo business.</div></footer>
+<script src="tool.js"></script>
+</body></html>

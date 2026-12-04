@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Daymark">
+<rect width="512" height="512" rx="112" fill="#141b2d"/>
+<circle cx="256" cy="256" r="150" fill="none" stroke="#2a3654" stroke-width="36"/>
+<path d="M256 106a150 150 0 1 1-129.9 75" fill="none" stroke="#f5a524" stroke-width="36" stroke-linecap="round"/>
+<path d="M190 262l46 46 88-100" fill="none" stroke="#ffffff" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

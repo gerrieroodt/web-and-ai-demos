@@ -1,0 +1,55 @@
+sku,name,brand,category,price_usd,price_original,currency_original,weight_g,in_stock,stock_qty,last_updated,source_page,flags
+QF-1001,Trail Kettle 1.2 L,Quillhaven,Stoves & Cookware,60.97,56.45,EUR,233,yes,8,2026-06-30,products/cookware-01.html,sku_reformatted;name_tidied;brand_normalised;date_reformatted;price_converted
+QF-1002,Nesting Pot Set,Ossa & Pine,Stoves & Cookware,135.13,106.40,GBP,406,yes,15,2026-07-29,products/cookware-02.html,sku_reformatted;name_tidied;brand_normalised;date_reformatted;price_converted
+QF-1003,Folding Twig Stove,Tarnlight,Stoves & Cookware,36.20,36.20,USD,580,yes,22,2026-08-27,products/cookware-03.html,sku_reformatted;name_tidied;brand_normalised;weight_converted;date_reformatted
+QF-1004,Titanium Mug 450 ml,Brackenfold,Clearance,74.43,68.92,EUR,752,yes,29,2026-10-04,products/clearance-04.html,name_tidied;price_converted;duplicate_merged;duplicate_price_conflict
+QF-1005,Windshield Panel,Quillhaven,Stoves & Cookware,15.95,15.95,USD,925,yes,36,2026-10-24,products/cookware-05.html,brand_normalised;weight_converted;date_reformatted
+QF-1006,Camp Skillet 20 cm,Ossa & Pine,Stoves & Cookware,71.17,65.90,EUR,1106,no,0,2026-11-22,products/cookware-06.html,brand_normalised;weight_converted;date_reformatted;price_converted
+QF-1007,Spork Trio,Tarnlight,Stoves & Cookware,147.13,115.85,GBP,1276,yes,10,,products/cookware-07.html,sku_reformatted;name_tidied;brand_normalised;weight_converted;date_invalid;price_converted
+QF-1008,Pour-Over Coffee Dripper,Brackenfold,Stoves & Cookware,45.65,45.65,USD,1440,yes,17,2026-07-23,products/cookware-08.html,sku_reformatted;name_tidied;weight_converted;date_reformatted
+QF-1009,Canister Stand,Quillhaven,Stoves & Cookware,,,,1617,yes,24,2026-08-21,products/cookware-09.html,sku_reformatted;name_tidied;brand_normalised;date_reformatted;price_missing
+QF-1010,Cutting Board & Knife Set,Ossa & Pine,Stoves & Cookware,25.40,25.40,USD,1790,yes,31,2026-09-19,products/cookware-10.html,sku_reformatted;brand_normalised;date_reformatted
+QF-1011,Collapsible Bowl Pair,Tarnlight,Stoves & Cookware,81.38,75.35,EUR,1960,yes,38,2026-10-18,products/cookware-11.html,brand_normalised;weight_converted;date_reformatted;price_converted;duplicate_merged;duplicate_price_conflict
+QF-1012,Spice Tin Set,Brackenfold,Stoves & Cookware,159.13,125.30,GBP,,no,0,2026-11-16,products/cookware-12.html,weight_missing;date_reformatted;price_converted
+QF-1013,Long-Handle Spoon,Quillhaven,Stoves & Cookware,55.10,55.10,USD,2309,yes,12,2026-06-18,products/cookware-13.html,sku_reformatted;name_tidied;brand_normalised;weight_converted;date_reformatted
+QF-1014,Enamel Plate 24 cm,Ossa & Pine,Stoves & Cookware,113.45,105.05,EUR,2495,yes,19,2026-07-17,products/cookware-14.html,sku_reformatted;name_tidied;brand_normalised;weight_converted;price_converted
+QF-1015,Two-Person Ridge Tent,Ossa & Pine,Shelter & Sleep,,34.85,,2665,yes,26,2026-08-15,products/shelter-15.html,sku_reformatted;name_tidied;weight_converted;date_reformatted;currency_unknown
+QF-1016,Solo Bivvy Shelter,Tarnlight,Clearance,91.58,84.80,EUR,2830,yes,33,2026-09-22,products/clearance-16.html,name_tidied;weight_converted;date_reformatted;price_converted;duplicate_merged
+QF-1017,Tarp 3 m x 3 m,Brackenfold,Shelter & Sleep,18.54,14.60,GBP,3001,,,2026-10-12,products/shelter-17.html,brand_normalised;date_reformatted;price_converted;stock_unknown
+QF-1018,Groundsheet Footprint,,Shelter & Sleep,64.55,64.55,USD,3174,no,0,2026-11-10,products/shelter-18.html,brand_missing;date_reformatted
+QF-1019,Three-Season Sleeping Bag,Ossa & Pine,Shelter & Sleep,1398.06,1294.50,EUR,3350,yes,14,2026-06-12,products/shelter-19.html,sku_reformatted;name_tidied;weight_converted;date_reformatted;date_assumed_day_first;price_converted
+QF-1020,Inflatable Sleep Mat,Tarnlight,Shelter & Sleep,44.30,44.30,USD,120,yes,21,2026-07-11,products/shelter-20.html,sku_reformatted;name_tidied;date_reformatted
+QF-1021,Camp Pillow,Brackenfold,Shelter & Sleep,101.79,94.25,EUR,293,yes,28,,products/shelter-21.html,sku_reformatted;name_tidied;brand_normalised;weight_converted;date_invalid;price_converted
+QF-1022,Alloy Tent Peg Set,Quillhaven,Shelter & Sleep,30.54,24.05,GBP,454,yes,35,2026-09-07,products/shelter-22.html,sku_reformatted;brand_normalised;weight_converted;date_reformatted;date_assumed_day_first;price_converted
+QF-1023,Guy Line Kit 20 m,Ossa & Pine,Shelter & Sleep,74.00,74.00,USD,652,yes,2,2026-10-06,products/shelter-23.html,weight_converted;date_reformatted;duplicate_merged
+QF-1024,Hammock Single,Tarnlight,Shelter & Sleep,133.87,123.95,EUR,810,no,0,2026-11-04,products/shelter-24.html,weight_converted;date_reformatted;price_converted
+QF-1026,Seam Sealer 60 ml,Quillhaven,Shelter & Sleep,112.00,103.70,EUR,1158,yes,23,2026-07-05,products/shelter-26.html,sku_reformatted;name_tidied;brand_normalised;date_reformatted;date_assumed_day_first;price_converted
+QF-1027,Pole Repair Sleeve,Ossa & Pine,Shelter & Sleep,42.55,33.50,GBP,,yes,30,2026-08-03,products/shelter-27.html,sku_reformatted;name_tidied;weight_missing;date_reformatted;price_converted
+QF-1028,Sleeping Bag Liner,Tarnlight,Shelter & Sleep,83.45,83.45,USD,1504,yes,37,2026-09-01,products/shelter-28.html,sku_reformatted
+QF-1029,LED Headlamp 300,Tarnlight,Clearance,11.45,10.60,EUR,1677,yes,4,2026-10-09,products/clearance-29.html,sku_reformatted;name_tidied;weight_converted;date_reformatted;price_converted;duplicate_merged;duplicate_price_conflict
+QF-1030,Lantern USB Rechargeable,Brackenfold,Lighting & Power,63.20,63.20,USD,1843,no,0,,products/lighting-30.html,brand_normalised;weight_converted;date_missing
+QF-1031,Clip Light Pair,Quillhaven,Lighting & Power,122.20,113.15,EUR,2013,yes,18,2026-11-27,products/lighting-31.html,sku_reformatted;name_tidied;brand_normalised;weight_converted;date_reformatted;price_converted
+QF-1032,Solar Panel 10 W,Ossa & Pine,Lighting & Power,54.55,42.95,GBP,2200,yes,25,2026-06-29,products/lighting-32.html,sku_reformatted;name_tidied;weight_converted;date_reformatted;price_converted
+QF-1033,Power Bank 10000,Tarnlight,Lighting & Power,,,,2369,yes,32,2026-07-28,products/lighting-33.html,sku_reformatted;name_tidied;brand_normalised;date_reformatted;price_missing
+QF-1034,Candle Lantern,Brackenfold,Lighting & Power,24.52,22.70,EUR,2542,,,2026-08-26,products/lighting-34.html,sku_reformatted;brand_normalised;date_reformatted;price_converted;stock_unknown
+QF-1035,String Lights 5 m,Quillhaven,Lighting & Power,72.65,72.65,USD,2710,yes,6,2026-09-24,products/lighting-35.html,brand_normalised;weight_converted
+QF-1036,Signal Whistle Light,Ossa & Pine,Lighting & Power,132.41,122.60,EUR,2888,no,0,2026-10-23,products/lighting-36.html,date_reformatted;price_converted;duplicate_merged;duplicate_price_conflict
+QF-1037,Spare Battery Case,Tarnlight,Lighting & Power,66.55,52.40,GBP,3061,yes,20,2026-11-21,products/lighting-37.html,sku_reformatted;name_tidied;brand_normalised;weight_converted;date_reformatted;price_converted
+QF-1038,Tent Loft Light,Brackenfold,Lighting & Power,1282.35,1282.35,USD,,yes,27,2026-06-23,products/lighting-38.html,sku_reformatted;name_tidied;brand_normalised;weight_unit_missing;date_reformatted
+QF-1039,Hand-Crank Torch,Quillhaven,Lighting & Power,34.72,32.15,EUR,3402,yes,34,2026-07-22,products/lighting-39.html,sku_reformatted;name_tidied;brand_normalised;weight_converted;date_reformatted;price_converted
+QF-1040,USB Cable Trio,Ossa & Pine,Lighting & Power,82.10,82.10,USD,180,yes,1,2026-08-20,products/lighting-40.html,sku_reformatted;weight_converted;date_reformatted
+QF-1041,Reflective Marker Set,,Lighting & Power,12.85,11.90,EUR,353,yes,8,2026-09-18,products/lighting-41.html,brand_missing;date_reformatted;price_converted
+QF-1042,Beacon Strobe,Brackenfold,Lighting & Power,78.55,61.85,GBP,526,no,0,2026-10-17,products/lighting-42.html,brand_normalised;price_converted
+QF-1043,Day Pack 22 L,Brackenfold,Clearance,111.80,111.80,USD,700,yes,22,2026-11-24,products/clearance-43.html,sku_reformatted;name_tidied;weight_converted;date_reformatted;duplicate_merged
+QF-1044,Trek Pack 55 L,Quillhaven,Packs & Storage,,41.60,,872,yes,29,2026-06-17,products/packs-44.html,sku_reformatted;name_tidied;date_reformatted;currency_unknown
+QF-1045,Dry Bag 10 L,Ossa & Pine,Packs & Storage,91.55,91.55,USD,1045,yes,36,2026-07-16,products/packs-45.html,sku_reformatted;name_tidied;brand_normalised;weight_converted;date_reformatted
+QF-1046,Stuff Sack Trio,Tarnlight,Packs & Storage,23.06,21.35,EUR,1219,yes,3,,products/packs-46.html,sku_reformatted;brand_normalised;weight_converted;date_invalid;price_converted
+QF-1047,Hip Belt Pouch,Brackenfold,Packs & Storage,90.55,71.30,GBP,1389,yes,10,2026-09-12,products/packs-47.html,brand_normalised;weight_converted;date_reformatted;date_assumed_day_first;price_converted
+QF-1048,Rain Cover XL,Quillhaven,Packs & Storage,121.25,121.25,USD,1560,no,0,2026-10-11,products/packs-48.html,weight_converted;date_reformatted
+QF-1049,Compression Strap Pair,Ossa & Pine,Packs & Storage,55.13,51.05,EUR,1737,yes,24,2026-11-09,products/packs-49.html,sku_reformatted;name_tidied;brand_normalised;price_converted
+QF-1050,Gear Loft Organiser,Tarnlight,Packs & Storage,101.00,101.00,USD,,yes,31,2026-06-11,products/packs-50.html,sku_reformatted;name_tidied;brand_normalised;weight_missing;date_reformatted;date_assumed_day_first
+QF-1051,Bottle Holster,Brackenfold,Packs & Storage,33.26,30.80,EUR,2080,,,2026-07-10,products/packs-51.html,sku_reformatted;name_tidied;brand_normalised;weight_converted;date_reformatted;price_converted;stock_unknown
+QF-1053,Mesh Laundry Bag,Ossa & Pine,Packs & Storage,10.55,10.55,USD,2429,yes,12,2026-09-06,products/packs-53.html,brand_normalised;weight_converted;date_reformatted
+QF-1054,Roll-Top Pannier,Tarnlight,Packs & Storage,65.34,60.50,EUR,2608,no,0,2026-10-05,products/packs-54.html,brand_normalised;weight_converted;date_reformatted;date_assumed_day_first;price_converted
+QF-1055,Repair Patch Kit,Brackenfold,Packs & Storage,110.45,110.45,USD,2778,yes,26,2026-11-03,products/packs-55.html,sku_reformatted;name_tidied;brand_normalised;weight_converted;date_reformatted;duplicate_merged
+QF-1056,Carabiner Set,Quillhaven,Packs & Storage,43.47,40.25,EUR,2950,yes,33,2026-06-05,products/packs-56.html,sku_reformatted;name_tidied;weight_converted;price_converted

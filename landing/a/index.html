@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Brindlewick Coffee Roasters - roasted to order (demo)</title>
+<meta name="description" content="Demo landing page for an invented coffee roaster: small-batch coffee roasted to order, with a tasting box request form.">
+<meta name="theme-color" content="#1c1410">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<p class="demo-bar">Demo page for an invented business, with sample content. <a href="../">Back to the landing page product</a></p>
+
+<header class="site">
+  <a class="logo" href="#top" aria-label="Brindlewick Coffee Roasters, top of page">
+    <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><ellipse cx="16" cy="16" rx="10" ry="13.5" transform="rotate(28 16 16)" fill="currentColor"/><path d="M10 26C17 21 14 12 22 6" fill="none" stroke="#1c1410" stroke-width="2.2" stroke-linecap="round"/></svg>
+    <span>Brindlewick</span>
+  </a>
+  <nav aria-label="Page">
+    <a href="#coffees">Coffees</a><a href="#how">How it works</a><a class="pill" href="#box">Tasting box</a>
+  </nav>
+</header>
+
+<main id="top">
+<section class="hero">
+  <div class="hero-text">
+    <p class="kicker">Small-batch roastery</p>
+    <h1>Roasted on Tuesday.<br><em>In your cup by the weekend.</em></h1>
+    <p class="lead">We roast once a week, only what has been ordered, and post it the next morning. No warehouse shelf, no mystery roast date: the day is stamped on every bag.</p>
+    <p class="actions"><a class="btn" href="#box">Request a tasting box</a><a class="link" href="#coffees">See this season's coffees</a></p>
+  </div>
+  <div class="hero-art" aria-hidden="true">
+    <svg viewBox="0 0 420 460" role="img">
+      <defs>
+        <linearGradient id="bag" x1="0" x2="1"><stop offset="0" stop-color="#e9d9c0"/><stop offset="1" stop-color="#cdb692"/></linearGradient>
+      </defs>
+      <circle cx="210" cy="240" r="190" fill="#2a1e17"/>
+      <circle cx="210" cy="240" r="150" fill="none" stroke="#c8693a" stroke-width="1.5" stroke-dasharray="3 9"/>
+      <path d="M130 120h160l14 26v236a14 14 0 0 1-14 14H130a14 14 0 0 1-14-14V146z" fill="url(#bag)"/>
+      <path d="M116 146h188l-14-26H130z" fill="#b89f78"/>
+      <rect x="146" y="196" width="128" height="128" rx="6" fill="#1c1410"/>
+      <ellipse cx="210" cy="246" rx="19" ry="27" transform="rotate(28 210 246)" fill="#c8693a"/>
+      <path d="M199 266c13-10 8-27 22-39" fill="none" stroke="#1c1410" stroke-width="3" stroke-linecap="round"/>
+      <text x="210" y="298" text-anchor="middle" font-family="Georgia,serif" font-size="15" fill="#e9d9c0" letter-spacing="2">BRINDLEWICK</text>
+      <text x="210" y="356" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="11" fill="#5a4330">roasted on the day stamped below</text>
+      <rect x="170" y="366" width="80" height="18" rx="3" fill="none" stroke="#5a4330" stroke-dasharray="2 3"/>
+      <path d="M150 96c-10-16 10-22 0-40M210 86c-10-16 10-22 0-40M270 96c-10-16 10-22 0-40" fill="none" stroke="#c8693a" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+    </svg>
+  </div>
+</section>
+
+<section class="strip" aria-label="What makes it different">
+  <p><strong>Roasted to order</strong>One roast day a week, nothing kept in stock.</p>
+  <p><strong>Dated bags</strong>The roast day is stamped on every bag.</p>
+  <p><strong>Whole bean or ground</strong>Ground for your brewer on the morning it ships.</p>
+</section>
+
+<section id="coffees" class="block">
+  <p class="kicker">This season</p>
+  <h2>Three coffees, three moods</h2>
+  <div class="coffees">
+    <article>
+      <span class="no">01</span>
+      <h3>Hearthside</h3>
+      <p class="notes">Dark chocolate, toasted hazelnut, brown sugar</p>
+      <p>The comfortable one. Round and sweet with milk, steady as an espresso.</p>
+      <dl><dt>Roast</dt><dd><span class="meter" style="--v:78%"></span>Medium-dark</dd><dt>Best for</dt><dd>Espresso, moka pot</dd></dl>
+    </article>
+    <article>
+      <span class="no">02</span>
+      <h3>Orchard Row</h3>
+      <p class="notes">Red apple, caramel, almond</p>
+      <p>Bright without being sharp. The one to pour for people who say they do not like black coffee.</p>
+      <dl><dt>Roast</dt><dd><span class="meter" style="--v:52%"></span>Medium</dd><dt>Best for</dt><dd>Filter, plunger</dd></dl>
+    </article>
+    <article>
+      <span class="no">03</span>
+      <h3>First Light</h3>
+      <p class="notes">Apricot, jasmine, honey</p>
+      <p>Light and floral, roasted gently so the fruit stays in the cup. A slow-morning coffee.</p>
+      <dl><dt>Roast</dt><dd><span class="meter" style="--v:28%"></span>Light</dd><dt>Best for</dt><dd>Pour-over</dd></dl>
+    </article>
+  </div>
+</section>
+
+<section id="how" class="block dark">
+  <p class="kicker">How it works</p>
+  <h2>A short week, on purpose</h2>
+  <ol class="week">
+    <li><span>Sun</span><h3>Orders close</h3><p>We count what has been asked for and weigh out the green beans.</p></li>
+    <li><span>Tue</span><h3>Roast day</h3><p>Every batch is roasted, cupped and rested overnight.</p></li>
+    <li><span>Wed</span><h3>Packed and posted</h3><p>Ground to order if you asked, then sealed and sent.</p></li>
+    <li><span>Fri</span><h3>At your door</h3><p>Fresh enough that the bag still smells like the roastery.</p></li>
+  </ol>
+</section>
+
+<section id="box" class="block box">
+  <div class="box-text">
+    <p class="kicker">Start here</p>
+    <h2>The tasting box</h2>
+    <p>Three small bags, one of each coffee, with a card on how we brew them. Tell us how you make your coffee and we will grind to match.</p>
+    <ul>
+      <li>All three coffees, 100 g each</li>
+      <li>Roasted on the next roast day</li>
+      <li>No subscription: order again only if you like it</li>
+    </ul>
+  </div>
+  <div class="box-form">
+    <form data-demo-form novalidate>
+      <div class="field">
+        <label for="name">Your name</label>
+        <input id="name" name="name" type="text" autocomplete="name" required minlength="2" data-label="Name" data-required="Please tell us your name." data-short="Please enter your full name.">
+      </div>
+      <div class="field">
+        <label for="email">E-mail address</label>
+        <input id="email" name="email" type="email" autocomplete="email" required pattern="[^@\s]+@[^@\s]+\.[^@\s]{2,}" data-label="E-mail" data-required="We need an e-mail address to confirm your box." data-invalid="That does not look like an e-mail address (name@example.com).">
+      </div>
+      <div class="row">
+        <div class="field">
+          <label for="grind">How do you brew?</label>
+          <select id="grind" name="grind" required data-label="Grind" data-required="Please choose how you brew.">
+            <option value="">Choose one</option>
+            <option>Whole bean (I grind at home)</option>
+            <option>Espresso machine</option>
+            <option>Moka pot</option>
+            <option>Filter or pour-over</option>
+            <option>Plunger</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="boxes">Boxes</label>
+          <select id="boxes" name="boxes" required data-label="Boxes" data-required="Please choose a quantity.">
+            <option>1</option><option>2</option><option>3</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="note">Anything we should know? <span class="opt">(optional)</span></label>
+        <textarea id="note" name="note" rows="3" maxlength="300" data-label="Note"></textarea>
+      </div>
+      <div class="field check">
+        <input id="ok" name="ok" type="checkbox" required data-required="Please tick the box so we may reply to you.">
+        <label for="ok">You may e-mail me about this request.</label>
+      </div>
+      <button class="btn" type="submit">Request my tasting box</button>
+      <p class="small">Demo form: it checks your entries and shows a confirmation here. Nothing is sent or stored.</p>
+    </form>
+    <div id="form-done" class="done" tabindex="-1" hidden role="status">
+      <svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#c8693a"/><path d="M14 25l7 7 14-15" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <h3>Thank you. Your box is on the list.</h3>
+      <p>This is what the roastery would receive:</p>
+      <dl id="form-summary"></dl>
+      <p class="small">Demo only: nothing left your browser.</p>
+      <button id="form-again" class="link" type="button">Fill it in again</button>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="site">
+  <p class="logo-text">Brindlewick Coffee Roasters</p>
+  <p>Brindlewick is an invented business. This page is a demo built by Gerrie Roodt: AI-assisted, human-reviewed.</p>
+  <p><a href="../">See the landing page product</a></p>
+</footer>
+<script src="form.js"></script>
+</body>
+</html>

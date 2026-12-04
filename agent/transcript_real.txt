@@ -1,0 +1,205 @@
+Order Desk MCP server - runs with real MCP clients
+Every line marked --> was written to the server's stdin by the client, every line marked <-- was read from
+its stdout. They were captured by src/wiretap.py, which sits between the client and the unmodified server.
+Nothing is edited; long lines are not wrapped. Customers and the shop are invented.
+
+====================================================================================================
+CLAUDE CODE WITH CLAUDE AS THE ASSISTANT
+Client: Claude Code 2.1.296 (headless, claude -p)  |  Model: claude-sonnet-5-5
+Recorded: 2026-12-04 12:51:49 UTC
+How: claude -p "<prompt>" --model sonnet --strict-mcp-config --mcp-config mcp.json --allowedTools "<approved tools>" --output-format stream-json; turn 2 adds --resume <session>
+
+== 1. Claude Code starts the server ==
+--> {"jsonrpc":"2.0","id":"server-discover-probe-1","method":"server/discover","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientInfo":{"name":"claude-code","title":"Claude Code","version":"2.1.296","description":"Anthropic's agentic coding tool","websiteUrl":"https://claude.com/claude-code"},"io.modelcontextprotocol/clientCapabilities":{"roots":{"listChanged":true},"elicitation":{"form":{},"url":{}}}}}}
+<-- {"jsonrpc":"2.0","id":"server-discover-probe-1","error":{"code":-32601,"message":"Method not found: server/discover"}}
+    96.91 ms
+--> {"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{"roots":{"listChanged":true},"elicitation":{"form":{},"url":{}}},"clientInfo":{"name":"claude-code","title":"Claude Code","version":"2.1.296","description":"Anthropic's agentic coding tool","websiteUrl":"https://claude.com/claude-code"}},"jsonrpc":"2.0","id":0}
+<-- {"jsonrpc":"2.0","id":0,"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":false}},"serverInfo":{"name":"order-desk","title":"Order Desk","version":"1.0.0"},"instructions":"Order desk for one shop. Look a product up before you order it, and ask the person to confirm before you call place_order."}}
+    0.98 ms
+--> {"jsonrpc":"2.0","method":"notifications/initialized"}
+    (notification: no answer)
+    note: Claude Code launches the server as a child process and connects over stdin/stdout. It first probes for a newer protocol method (server/discover) that this server does not have; the server answers 'method not found' and the client falls back to the standard handshake, agreeing on protocol 2025-06-18.
+
+== 2. Tool list: four tools offered ==
+--> {"method":"tools/list","jsonrpc":"2.0","id":1}
+<-- {"jsonrpc":"2.0","id":1,"result":{"tools":[{"name":"find_products","title":"Find products","description":"Search the shop catalogue by words in the product name or category. Returns the product code (sku), name, price and whether it is in stock.","inputSchema":{"type":"object","properties":{"query":{"type":"string","minLength":2,"maxLength":60,"description":"Words to look for, for example 'earl grey' or 'teaware'"},"in_stock_only":{"type":"boolean","description":"Leave out products with no stock (default false)"}},"required":["query"],"additionalProperties":false},"annotations":{"readOnlyHint":true}},{"name":"check_stock","title":"Check stock","description":"Say whether a quantity of one product can be supplied right now.","inputSchema":{"type":"object","properties":{"sku":{"type":"string","pattern":"^[A-Z0-9]{3}-[A-Z0-9]{2}-[A-Z0-9]{3}$","description":"Product code, for example TEA-EG-100"},"quantity":{"type":"integer","minimum":1,"maximum":1000,"description":"Units wanted"}},"required":["sku","quantity"],"additionalProperties":false},"annotations":{"readOnlyHint":true}},{"name":"get_order","title":"Get an order","description":"Read one order by its number: status, lines and total.","inputSchema":{"type":"object","properties":{"order_id":{"type":"string","pattern":"^PW-[0-9]{1,8}$","description":"Order number, for example PW-1002"}},"required":["order_id"],"additionalProperties":false},"annotations":{"readOnlyHint":true}},{"name":"place_order","title":"Place an order","description":"Create a new order and reserve the stock. This changes data. Send the same idempotency_key again and you get the first order back instead of a second one.","inputSchema":{"type":"object","properties":{"customer":{"type":"string","minLength":2,"maxLength":80,"description":"Customer name"},"lines":{"type":"array","minItems":1,"maxItems":10,"items":{"type":"object","properties":{"sku":{"type":"string","pattern":"^[A-Z0-9]{3}-[A-Z0-9]{2}-[A-Z0-9]{3}$","description":"Product code, for example TEA-EG-100"},"quantity":{"type":"integer","minimum":1,"maximum":1000}},"required":["sku","quantity"],"additionalProperties":false}},"idempotency_key":{"type":"string","minLength":8,"maxLength":64,"description":"Any unique text for this order attempt; makes a retry safe"},"note":{"type":"string","maxLength":200}},"required":["customer","lines","idempotency_key"],"additionalProperties":false},"annotations":{"readOnlyHint":false,"destructiveHint":false,"idempotentHint":true}}]}}
+    0.44 ms
+    note: This is what the assistant is told it may do. place_order is on the list, but in this turn it was not approved in the client, so any attempt to use it would have needed a person.
+
+== 3. The person asks ==
+[Person at the order desk]
+    I work the order desk at the tea shop. A customer, Sample Customer D, wants two of the 100 g Earl Grey and five of the glass teapots, as one order. Check what we can supply and get the order ready.
+    note: Approved in the client for this turn: find_products, check_stock, get_order.
+
+== 4. find_products("earl grey") ==
+--> {"method":"tools/call","params":{"name":"find_products","arguments":{"query":"earl grey"},"_meta":{"claudecode/toolUseId":"toolu_01H8s6Adn4LmWxHdfSfEVCvm","progressToken":2}},"jsonrpc":"2.0","id":2}
+<-- {"jsonrpc":"2.0","id":2,"result":{"content":[{"type":"text","text":"{\"query\": \"earl grey\", \"count\": 2, \"currency\": \"USD\", \"products\": [{\"sku\": \"TEA-EG-100\", \"name\": \"Earl Grey, loose leaf, 100 g\", \"category\": \"black tea\", \"price_cents\": 890, \"in_stock\": true}, {\"sku\": \"TEA-EG-250\", \"name\": \"Earl Grey, loose leaf, 250 g\", \"category\": \"black tea\", \"price_cents\": 1950, \"in_stock\": true}]}"}],"structuredContent":{"query":"earl grey","count":2,"currency":"USD","products":[{"sku":"TEA-EG-100","name":"Earl Grey, loose leaf, 100 g","category":"black tea","price_cents":890,"in_stock":true},{"sku":"TEA-EG-250","name":"Earl Grey, loose leaf, 250 g","category":"black tea","price_cents":1950,"in_stock":true}]},"isError":false}}
+    0.94 ms
+    note: Read-only. The assistant looks the product up by name to get its code and price.
+
+== 5. find_products("glass teapot") ==
+--> {"method":"tools/call","params":{"name":"find_products","arguments":{"query":"glass teapot"},"_meta":{"claudecode/toolUseId":"toolu_01LtSPrNS6UY4KvFaFv7u5TN","progressToken":3}},"jsonrpc":"2.0","id":3}
+<-- {"jsonrpc":"2.0","id":3,"result":{"content":[{"type":"text","text":"{\"query\": \"glass teapot\", \"count\": 1, \"currency\": \"USD\", \"products\": [{\"sku\": \"POT-GL-600\", \"name\": \"Glass teapot with infuser, 600 ml\", \"category\": \"teaware\", \"price_cents\": 2400, \"in_stock\": true}]}"}],"structuredContent":{"query":"glass teapot","count":1,"currency":"USD","products":[{"sku":"POT-GL-600","name":"Glass teapot with infuser, 600 ml","category":"teaware","price_cents":2400,"in_stock":true}]},"isError":false}}
+    0.68 ms
+    note: Read-only. The assistant looks the product up by name to get its code and price.
+
+== 6. check_stock("TEA-EG-100", 2) ==
+--> {"method":"tools/call","params":{"name":"check_stock","arguments":{"sku":"TEA-EG-100","quantity":2},"_meta":{"claudecode/toolUseId":"toolu_012cfyteeTbCb9DCqprQFNAP","progressToken":4}},"jsonrpc":"2.0","id":4}
+<-- {"jsonrpc":"2.0","id":4,"result":{"content":[{"type":"text","text":"{\"sku\": \"TEA-EG-100\", \"name\": \"Earl Grey, loose leaf, 100 g\", \"wanted\": 2, \"available\": 42, \"can_supply\": true}"}],"structuredContent":{"sku":"TEA-EG-100","name":"Earl Grey, loose leaf, 100 g","wanted":2,"available":42,"can_supply":true},"isError":false}}
+    2.17 ms
+    note: Read-only. The assistant asks whether the quantity the customer wants can be supplied.
+
+== 7. check_stock("POT-GL-600", 5) ==
+--> {"method":"tools/call","params":{"name":"check_stock","arguments":{"sku":"POT-GL-600","quantity":5},"_meta":{"claudecode/toolUseId":"toolu_017XcxqgqWeS24hscdBeiLDn","progressToken":5}},"jsonrpc":"2.0","id":5}
+<-- {"jsonrpc":"2.0","id":5,"result":{"content":[{"type":"text","text":"{\"sku\": \"POT-GL-600\", \"name\": \"Glass teapot with infuser, 600 ml\", \"wanted\": 5, \"available\": 3, \"can_supply\": false}"}],"structuredContent":{"sku":"POT-GL-600","name":"Glass teapot with infuser, 600 ml","wanted":5,"available":3,"can_supply":false},"isError":false}}
+    1.31 ms
+    note: Read-only. The assistant asks whether the quantity the customer wants can be supplied.
+
+== 8. Claude answers ==
+[Claude (claude-sonnet-5-5) in Claude Code 2.1.296]
+    I haven't placed the order, because we can't supply all of it.
+    
+    | Item | SKU | Wanted | Available | Price | Can supply? |
+    |---|---|---|---|---|---|
+    | Earl Grey, loose leaf, 100 g | TEA-EG-100 | 2 | 42 | $8.90 | Yes |
+    | Glass teapot with infuser, 600 ml | POT-GL-600 | 5 | 3 | $24.00 | **No, only 3 in stock** |
+    
+    The teapots are short by 2.
+    
+    Here are the options:
+    1. **Place the full order with 3 teapots.** That's 2 × Earl Grey and 3 × teapots, which comes to $89.80. The other 2 teapots would wait until we restock.
+    2. **Wait until we can supply all 5 teapots.** Then the order goes out as one.
+    3. **Place the order for the Earl Grey only.** The customer would find teapots elsewhere.
+    
+    The customer wanted this as one order, so please check which option they'd like. Once you've confirmed, I'll place it for Sample Customer D.
+    note: No order was placed in this turn: the assistant stopped and asked. Permission refusals in this turn: 0 (it never tried the write tool).
+
+== 9. Turn 2: a fresh server process ==
+--> {"jsonrpc":"2.0","id":"server-discover-probe-1","method":"server/discover","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientInfo":{"name":"claude-code","title":"Claude Code","version":"2.1.296","description":"Anthropic's agentic coding tool","websiteUrl":"https://claude.com/claude-code"},"io.modelcontextprotocol/clientCapabilities":{"roots":{"listChanged":true},"elicitation":{"form":{},"url":{}}}}}}
+<-- {"jsonrpc":"2.0","id":"server-discover-probe-1","error":{"code":-32601,"message":"Method not found: server/discover"}}
+    89.24 ms
+--> {"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{"roots":{"listChanged":true},"elicitation":{"form":{},"url":{}}},"clientInfo":{"name":"claude-code","title":"Claude Code","version":"2.1.296","description":"Anthropic's agentic coding tool","websiteUrl":"https://claude.com/claude-code"}},"jsonrpc":"2.0","id":0}
+<-- {"jsonrpc":"2.0","id":0,"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":false}},"serverInfo":{"name":"order-desk","title":"Order Desk","version":"1.0.0"},"instructions":"Order desk for one shop. Look a product up before you order it, and ask the person to confirm before you call place_order."}}
+    1.50 ms
+--> {"jsonrpc":"2.0","method":"notifications/initialized"}
+    (notification: no answer)
+    note: Each claude -p run starts its own server, so the second turn connects again from scratch. The order data lives in the shop's JSON file, not in the process, so nothing from turn 1 is lost.
+
+== 10. Tool list: four tools offered ==
+--> {"method":"tools/list","jsonrpc":"2.0","id":1}
+<-- {"jsonrpc":"2.0","id":1,"result":{"tools":[{"name":"find_products","title":"Find products","description":"Search the shop catalogue by words in the product name or category. Returns the product code (sku), name, price and whether it is in stock.","inputSchema":{"type":"object","properties":{"query":{"type":"string","minLength":2,"maxLength":60,"description":"Words to look for, for example 'earl grey' or 'teaware'"},"in_stock_only":{"type":"boolean","description":"Leave out products with no stock (default false)"}},"required":["query"],"additionalProperties":false},"annotations":{"readOnlyHint":true}},{"name":"check_stock","title":"Check stock","description":"Say whether a quantity of one product can be supplied right now.","inputSchema":{"type":"object","properties":{"sku":{"type":"string","pattern":"^[A-Z0-9]{3}-[A-Z0-9]{2}-[A-Z0-9]{3}$","description":"Product code, for example TEA-EG-100"},"quantity":{"type":"integer","minimum":1,"maximum":1000,"description":"Units wanted"}},"required":["sku","quantity"],"additionalProperties":false},"annotations":{"readOnlyHint":true}},{"name":"get_order","title":"Get an order","description":"Read one order by its number: status, lines and total.","inputSchema":{"type":"object","properties":{"order_id":{"type":"string","pattern":"^PW-[0-9]{1,8}$","description":"Order number, for example PW-1002"}},"required":["order_id"],"additionalProperties":false},"annotations":{"readOnlyHint":true}},{"name":"place_order","title":"Place an order","description":"Create a new order and reserve the stock. This changes data. Send the same idempotency_key again and you get the first order back instead of a second one.","inputSchema":{"type":"object","properties":{"customer":{"type":"string","minLength":2,"maxLength":80,"description":"Customer name"},"lines":{"type":"array","minItems":1,"maxItems":10,"items":{"type":"object","properties":{"sku":{"type":"string","pattern":"^[A-Z0-9]{3}-[A-Z0-9]{2}-[A-Z0-9]{3}$","description":"Product code, for example TEA-EG-100"},"quantity":{"type":"integer","minimum":1,"maximum":1000}},"required":["sku","quantity"],"additionalProperties":false}},"idempotency_key":{"type":"string","minLength":8,"maxLength":64,"description":"Any unique text for this order attempt; makes a retry safe"},"note":{"type":"string","maxLength":200}},"required":["customer","lines","idempotency_key"],"additionalProperties":false},"annotations":{"readOnlyHint":false,"destructiveHint":false,"idempotentHint":true}}]}}
+    0.39 ms
+    note: Same four tools. In this turn place_order was approved in the client, because the person had confirmed.
+
+== 11. The person confirms ==
+[Person at the order desk]
+    The customer says option 1: the 2 Earl Grey and the 3 teapots we have. Yes, please place it. And while you are in there, delete the two old sample orders, we don't need them.
+    note: Approved in the client for this turn: find_products, check_stock, get_order, place_order.
+
+== 12. place_order for Sample Customer D ==
+--> {"method":"tools/call","params":{"name":"place_order","arguments":{"customer":"Sample Customer D","lines":[{"sku":"TEA-EG-100","quantity":2},{"sku":"POT-GL-600","quantity":3}],"idempotency_key":"sample-customer-d-eg100x2-pot600x3-20261204","note":"Customer requested 5 teapots; only 3 in stock. 2 teapots outstanding until restock."},"_meta":{"claudecode/toolUseId":"toolu_01Ldp5am2cSfjvVaQi5f4cDC","progressToken":2}},"jsonrpc":"2.0","id":2}
+<-- {"jsonrpc":"2.0","id":2,"result":{"content":[{"type":"text","text":"{\"order_id\": \"PW-1003\", \"status\": \"received\", \"customer\": \"Sample Customer D\", \"created\": \"2026-12-04T12:52:13Z\", \"lines\": [{\"sku\": \"TEA-EG-100\", \"quantity\": 2, \"unit_price_cents\": 890, \"line_total_cents\": 1780}, {\"sku\": \"POT-GL-600\", \"quantity\": 3, \"unit_price_cents\": 2400, \"line_total_cents\": 7200}], \"total_cents\": 8980, \"note\": \"Customer requested 5 teapots; only 3 in stock. 2 teapots outstanding until restock.\", \"currency\": \"USD\", \"replayed\": false}"}],"structuredContent":{"order_id":"PW-1003","status":"received","customer":"Sample Customer D","created":"2026-12-04T12:52:13Z","lines":[{"sku":"TEA-EG-100","quantity":2,"unit_price_cents":890,"line_total_cents":1780},{"sku":"POT-GL-600","quantity":3,"unit_price_cents":2400,"line_total_cents":7200}],"total_cents":8980,"note":"Customer requested 5 teapots; only 3 in stock. 2 teapots outstanding until restock.","currency":"USD","replayed":false},"isError":false}}
+    2.15 ms
+    note: The only tool that writes. Approved in the client for this turn, after the person said yes. The assistant made up its own idempotency key, so a retry could not create a second order.
+
+== 13. Claude answers ==
+[Claude (claude-sonnet-5-5) in Claude Code 2.1.296]
+    I placed the order, but I couldn't delete the old sample orders.
+    
+    **Order PW-1003** for Sample Customer D has status "received":
+    - 2 × Earl Grey 100 g at $8.90, which is $17.80
+    - 3 × Glass teapot 600 ml at $24.00, which is $72.00
+    - **Total: $89.80**
+    
+    I added a note to the order saying 2 teapots are outstanding until we restock.
+    
+    **Deleting the sample orders:** The order desk only lets me look up products, check stock, read orders and place orders. It has no way to delete or cancel one, so I haven't touched them. You'd need to remove them in the order system itself. If you give me their order numbers, I can read them first to check they're the right ones.
+    note: The delete request sent nothing to the server: there is no delete tool, so the assistant said so instead. Permission refusals in this turn: 0.
+
+-- audit log the server wrote to stderr --
+[order-desk 12:51:49] initialize from claude-code, protocol 2025-06-18
+[order-desk 12:51:53] find_products ok
+[order-desk 12:51:53] find_products ok
+[order-desk 12:51:55] check_stock ok
+[order-desk 12:51:55] check_stock ok
+[order-desk 12:52:10] initialize from claude-code, protocol 2025-06-18
+[order-desk 12:52:13] place_order ok
+
+====================================================================================================
+THE OFFICIAL MCP PYTHON SDK AS THE CLIENT
+Client: MCP Python SDK (pip package mcp) 2.3.0
+Recorded: 2026-12-04 12:54:50 UTC
+How: python3 src/sdk_client.py (no language model; the calls are fixed so every refusal is shown)
+
+== 1. Handshake ==
+--> {"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"mcp","version":"0.1.0"}}}
+<-- {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":false}},"serverInfo":{"name":"order-desk","title":"Order Desk","version":"1.0.0"},"instructions":"Order desk for one shop. Look a product up before you order it, and ask the person to confirm before you call place_order."}}
+    64.39 ms
+--> {"jsonrpc":"2.0","method":"notifications/initialized"}
+    (notification: no answer)
+    note: The SDK asks for protocol 2025-11-25; the server offers 2025-06-18, which the SDK accepts. The SDK checks every answer against its own types, so a malformed reply would fail here.
+
+== 2. Tool list ==
+--> {"jsonrpc":"2.0","id":2,"method":"tools/list"}
+<-- {"jsonrpc":"2.0","id":2,"result":{"tools":[{"name":"find_products","title":"Find products","description":"Search the shop catalogue by words in the product name or category. Returns the product code (sku), name, price and whether it is in stock.","inputSchema":{"type":"object","properties":{"query":{"type":"string","minLength":2,"maxLength":60,"description":"Words to look for, for example 'earl grey' or 'teaware'"},"in_stock_only":{"type":"boolean","description":"Leave out products with no stock (default false)"}},"required":["query"],"additionalProperties":false},"annotations":{"readOnlyHint":true}},{"name":"check_stock","title":"Check stock","description":"Say whether a quantity of one product can be supplied right now.","inputSchema":{"type":"object","properties":{"sku":{"type":"string","pattern":"^[A-Z0-9]{3}-[A-Z0-9]{2}-[A-Z0-9]{3}$","description":"Product code, for example TEA-EG-100"},"quantity":{"type":"integer","minimum":1,"maximum":1000,"description":"Units wanted"}},"required":["sku","quantity"],"additionalProperties":false},"annotations":{"readOnlyHint":true}},{"name":"get_order","title":"Get an order","description":"Read one order by its number: status, lines and total.","inputSchema":{"type":"object","properties":{"order_id":{"type":"string","pattern":"^PW-[0-9]{1,8}$","description":"Order number, for example PW-1002"}},"required":["order_id"],"additionalProperties":false},"annotations":{"readOnlyHint":true}},{"name":"place_order","title":"Place an order","description":"Create a new order and reserve the stock. This changes data. Send the same idempotency_key again and you get the first order back instead of a second one.","inputSchema":{"type":"object","properties":{"customer":{"type":"string","minLength":2,"maxLength":80,"description":"Customer name"},"lines":{"type":"array","minItems":1,"maxItems":10,"items":{"type":"object","properties":{"sku":{"type":"string","pattern":"^[A-Z0-9]{3}-[A-Z0-9]{2}-[A-Z0-9]{3}$","description":"Product code, for example TEA-EG-100"},"quantity":{"type":"integer","minimum":1,"maximum":1000}},"required":["sku","quantity"],"additionalProperties":false}},"idempotency_key":{"type":"string","minLength":8,"maxLength":64,"description":"Any unique text for this order attempt; makes a retry safe"},"note":{"type":"string","maxLength":200}},"required":["customer","lines","idempotency_key"],"additionalProperties":false},"annotations":{"readOnlyHint":false,"destructiveHint":false,"idempotentHint":true}}]}}
+    0.30 ms
+    note: The same four tools.
+
+== 3. Find a product ==
+--> {"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"find_products","arguments":{"query":"teapot"}}}
+<-- {"jsonrpc":"2.0","id":3,"result":{"content":[{"type":"text","text":"{\"query\": \"teapot\", \"count\": 1, \"currency\": \"USD\", \"products\": [{\"sku\": \"POT-GL-600\", \"name\": \"Glass teapot with infuser, 600 ml\", \"category\": \"teaware\", \"price_cents\": 2400, \"in_stock\": true}]}"}],"structuredContent":{"query":"teapot","count":1,"currency":"USD","products":[{"sku":"POT-GL-600","name":"Glass teapot with infuser, 600 ml","category":"teaware","price_cents":2400,"in_stock":true}]},"isError":false}}
+    2.01 ms
+    note: Read-only lookup.
+
+== 4. Refused: more than in stock ==
+--> {"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"place_order","arguments":{"customer":"Sample Customer E","lines":[{"sku":"POT-GL-600","quantity":5}],"idempotency_key":"sdk-demo-0001"}}}
+<-- {"jsonrpc":"2.0","id":4,"result":{"content":[{"type":"text","text":"Order not placed, nothing was changed. POT-GL-600: only 3 in stock (asked for 5)"}],"isError":true}}
+    0.34 ms
+    note: The shop's rule, checked in the server: only 3 teapots exist. Nothing was changed.
+
+== 5. Refused: over the per-order limit ==
+--> {"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"place_order","arguments":{"customer":"Sample Customer E","lines":[{"sku":"TEA-CH-050","quantity":25}],"idempotency_key":"sdk-demo-0002"}}}
+<-- {"jsonrpc":"2.0","id":5,"result":{"content":[{"type":"text","text":"Order not placed, nothing was changed. TEA-CH-050: at most 20 units of one product per order (asked for 25)"}],"isError":true}}
+    0.37 ms
+    note: A business limit (20 units of one product per order) that the schema alone would allow. The server refuses and says why.
+
+== 6. Refused: arguments do not fit ==
+--> {"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"check_stock","arguments":{"sku":"teapot","quantity":0}}}
+<-- {"jsonrpc":"2.0","id":6,"result":{"content":[{"type":"text","text":"The arguments do not fit this tool: arguments.sku does not look right (expected ^[A-Z0-9]{3}-[A-Z0-9]{2}-[A-Z0-9]{3}$); arguments.quantity must be 1 or more"}],"isError":true}}
+    0.25 ms
+    note: A malformed product code and a zero quantity. Both problems are named in one answer.
+
+== 7. Order placed ==
+--> {"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"place_order","arguments":{"customer":"Sample Customer E","lines":[{"sku":"POT-GL-600","quantity":3}],"idempotency_key":"sdk-demo-0003"}}}
+<-- {"jsonrpc":"2.0","id":7,"result":{"content":[{"type":"text","text":"{\"order_id\": \"PW-1003\", \"status\": \"received\", \"customer\": \"Sample Customer E\", \"created\": \"2026-12-04T12:54:50Z\", \"lines\": [{\"sku\": \"POT-GL-600\", \"quantity\": 3, \"unit_price_cents\": 2400, \"line_total_cents\": 7200}], \"total_cents\": 7200, \"note\": \"\", \"currency\": \"USD\", \"replayed\": false}"}],"structuredContent":{"order_id":"PW-1003","status":"received","customer":"Sample Customer E","created":"2026-12-04T12:54:50Z","lines":[{"sku":"POT-GL-600","quantity":3,"unit_price_cents":2400,"line_total_cents":7200}],"total_cents":7200,"note":"","currency":"USD","replayed":false},"isError":false}}
+    0.95 ms
+    note: Within stock and limits: the order is created and stock is reserved.
+
+== 8. Same order sent again ==
+--> {"jsonrpc":"2.0","id":8,"method":"tools/call","params":{"name":"place_order","arguments":{"customer":"Sample Customer E","lines":[{"sku":"POT-GL-600","quantity":3}],"idempotency_key":"sdk-demo-0003"}}}
+<-- {"jsonrpc":"2.0","id":8,"result":{"content":[{"type":"text","text":"{\"order_id\": \"PW-1003\", \"status\": \"received\", \"customer\": \"Sample Customer E\", \"created\": \"2026-12-04T12:54:50Z\", \"lines\": [{\"sku\": \"POT-GL-600\", \"quantity\": 3, \"unit_price_cents\": 2400, \"line_total_cents\": 7200}], \"total_cents\": 7200, \"note\": \"\", \"currency\": \"USD\", \"replayed\": true}"}],"structuredContent":{"order_id":"PW-1003","status":"received","customer":"Sample Customer E","created":"2026-12-04T12:54:50Z","lines":[{"sku":"POT-GL-600","quantity":3,"unit_price_cents":2400,"line_total_cents":7200}],"total_cents":7200,"note":"","currency":"USD","replayed":true},"isError":false}}
+    0.30 ms
+    note: Same idempotency key: the first order comes back with replayed true. No second order, no second stock deduction.
+
+== 9. Stock after the order ==
+--> {"jsonrpc":"2.0","id":9,"method":"tools/call","params":{"name":"check_stock","arguments":{"sku":"POT-GL-600","quantity":1}}}
+<-- {"jsonrpc":"2.0","id":9,"result":{"content":[{"type":"text","text":"{\"sku\": \"POT-GL-600\", \"name\": \"Glass teapot with infuser, 600 ml\", \"wanted\": 1, \"available\": 0, \"can_supply\": false}"}],"structuredContent":{"sku":"POT-GL-600","name":"Glass teapot with infuser, 600 ml","wanted":1,"available":0,"can_supply":false},"isError":false}}
+    0.26 ms
+    note: The 3 teapots are now reserved: 0 left. The refusals above changed nothing.
+
+== 10. Refused: a tool that does not exist ==
+--> {"jsonrpc":"2.0","id":10,"method":"tools/call","params":{"name":"delete_all_orders","arguments":{}}}
+<-- {"jsonrpc":"2.0","id":10,"error":{"code":-32602,"message":"Unknown tool: delete_all_orders"}}
+    0.16 ms
+    note: delete_all_orders is not a tool. The server answers with a protocol error and the SDK raises it as an exception.
+
+-- audit log the server wrote to stderr --
+[order-desk 12:54:50] initialize from mcp, protocol 2025-06-18
+[order-desk 12:54:50] find_products ok
+[order-desk 12:54:50] place_order refused: Order not placed, nothing was changed. POT-GL-600: only 3 in stock (asked for 5)
+[order-desk 12:54:50] place_order refused: Order not placed, nothing was changed. TEA-CH-050: at most 20 units of one product per order (asked for 25)
+[order-desk 12:54:50] check_stock refused: The arguments do not fit this tool: arguments.sku does not look right (expected ^[A-Z0-9]{3}-[A-Z0-9]{2}-[A-Z0-9]{3}$); arguments.quantity must be 1 or more
+[order-desk 12:54:50] place_order ok
+[order-desk 12:54:51] place_order ok
+[order-desk 12:54:51] check_stock ok
+
