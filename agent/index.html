@@ -11,7 +11,7 @@
   <h1>Let an AI assistant work with your own systems, safely</h1>
   <p>I build the piece in the middle: a tool server (Model Context Protocol) or a Claude API integration that gives an assistant a short, checked list of things it may do with your orders, bookings, stock or documents. You get the source, the tests and a recorded run that proves it works.</p>
   <div class="cta"><a class="btn" href="#real">Watch Claude use it</a><a class="btn ghost" href="#demo">The scripted test run</a><a class="btn ghost" href="#tiers">What each tier includes</a></div>
-  <p class="sub">AI-assisted, human-reviewed: the code is produced with an AI build system and read, run and tested by me before delivery.</p>
+  <p class="sub">AI-assisted, human-reviewed: AI tools help produce the code, and I read, run and test it before delivery.</p>
 </section>
 
 <section id="what">
@@ -235,8 +235,8 @@
 
 <section id="faq">
   <h2>Questions</h2>
-  <details class="faq"><summary>Was an AI model used in the demo on this page?</summary><p>Yes, in the real run: Claude (claude-sonnet-5-5) in Claude Code chose every tool call and wrote every reply shown there. The scripted run and the SDK run use no model, so they repeat exactly and you can re-run them from the published source. The code itself was produced with an AI build system and reviewed and tested by me, as all my work is.</p></details>
-  <details class="faq"><summary>Who pays for the AI usage once it is running?</summary><p>You do, on your own Claude account with your own API key or subscription. The server I build has no usage cost of its own: it is ordinary code that runs on your machine or server.</p></details>
+  <details class="faq"><summary>Was an AI model used in the demo on this page?</summary><p>Yes, in the real run: Claude (claude-sonnet-5-5) in Claude Code chose every tool call and wrote every reply shown there. The scripted run and the SDK run use no model, so they repeat exactly and you can re-run them from the published source. The code itself was produced with AI assistance and reviewed and tested by me, as all my work is.</p></details>
+  <details class="faq"><summary>Who pays for the AI usage once it is running?</summary><p>You do, on your own Claude account with your own API key or subscription. The server I build has no usage cost of its own: it is ordinary code that runs on your machine or server. Nothing runs on my side after delivery: no hosting, no subscription and no monthly fee to me.</p></details>
   <details class="faq"><summary>Can the assistant do something it should not, like delete orders?</summary><p>Only tools that exist can be called, and each one checks its input and your rules before it touches data. In the real run Claude was asked to delete two orders: there is no tool for it, so it said so and sent nothing. In the scripted run, step 13 asks for a tool named delete_all_orders: the server answers that there is no such tool. Tools that change data are kept few, and from the Standard tier on they wait for a person's confirmation.</p></details>
   <details class="faq"><summary>Which languages and systems do you work with?</summary><p>Python or PHP for the server, against files, SQLite, MySQL or a REST API. If your system is something else, ask on Upwork before ordering and I will tell you plainly whether I can do it.</p></details>
   <details class="faq"><summary>Does an MCP server only work with Claude?</summary><p>No. MCP is an open protocol and the server does not know which assistant is on the other end. The setup notes I write cover Claude clients (Claude Desktop and Claude Code).</p></details>
@@ -246,6 +246,6 @@
 <div class="note end"><p><b>Have a system an assistant should be able to use?</b> Send the example requests on Upwork and I will tell you which tier fits.</p><a class="btn" href="https://www.upwork.com/freelancers/~014e9e395b6da03f6e" rel="noopener">Message me on Upwork</a></div>
 
 </main>
-<footer><div class="wrap">Work is produced with an AI build system and checked by Gerrie Roodt before delivery. Orders, messages and payment go through Upwork only.</div></footer>
+<footer><div class="wrap">AI-assisted and human-reviewed: Gerrie Roodt checks and tests every delivery before it is sent. Orders, messages and payment go through Upwork only.</div></footer>
 <script src="run.js"></script><script src="agent.js"></script><script src="real_run.js"></script><script src="real.js"></script>
 </body></html>

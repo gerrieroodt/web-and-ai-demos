@@ -19,9 +19,8 @@ My workflow is AI-assisted and human-reviewed: I check every result myself befor
 | AI agent / MCP server | An MCP tool server for a small shop's order desk, driven by the official MCP Python SDK; every protocol message of a real run is recorded | [open](https://gerrieroodt.co.za/upwork/agent/) | [`agent/`](agent/) (server and tests: `agent/src/`) |
 | AI product photos | Three invented brands, consistent product sets from one reference image each, with the rejected takes shown too | [open](https://gerrieroodt.co.za/upwork/images/) | [`images/`](images/) |
 | AI promo video | Three short product clips with their prompts and settings | [open](https://gerrieroodt.co.za/upwork/video/) | [`video/`](video/) |
+| AI presenter video | Two short clips of designed presenters (no real person, no cloned voice) reading a script to camera, with the models and checks used | [open](https://gerrieroodt.co.za/upwork/avatar/) | [`avatar/`](avatar/) |
 | Android app from a web app | A web app that installs and starts offline, plus the native wrapper that builds the APK | [open](https://gerrieroodt.co.za/upwork/android/) | [`android/`](android/) (wrapper: `android/wrapper-src/`) |
-
-The AI presenter video demo is being re-rendered and is on the live site only for now.
 
 ## Running the code
 

@@ -1,0 +1,37 @@
+/* Page-specific styles for /upwork/avatar/ - builds on ../assets/upwork.css */
+.hero-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center;padding:56px 0 28px}
+.hero-split .hero{padding:0}
+.hero-split .hero .tag{margin-bottom:14px}
+.hero-facts{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 0;padding:0;list-style:none}
+.hero-facts li{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px;font-size:14px;color:var(--mute)}
+.stage{position:relative;justify-self:center;width:100%;max-width:560px}
+.stage video,.clip video{display:block;width:100%;aspect-ratio:16/9;background:#000;border-radius:var(--r);object-fit:cover}
+.stage .frame{position:relative;z-index:0}
+.stage .frame:before{content:"";position:absolute;inset:18px -14px -14px 18px;border-radius:var(--r);background:var(--soft);z-index:-1}
+.stage figcaption{margin-top:26px;font-size:14px;color:var(--mute);text-align:center}
+figure{margin:0}
+.clips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.clip{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+.clip h3{margin:6px 0 6px}
+.clip blockquote{margin:10px 0 12px;padding:0 0 0 14px;border-left:3px solid var(--acc);color:var(--ink);font-size:15px}
+.clip dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:0;font-size:14px}
+.clip dt{color:var(--mute)}.clip dd{margin:0}
+.lead{color:var(--mute);max-width:70ch;margin:0 0 18px}
+.tier .when{display:block;color:var(--acc);font-size:14px;font-weight:600;margin-bottom:6px}
+.tier .not{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
+.tier ul{font-size:15px}
+.tier.mid{border-color:var(--acc)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.two .card ul{margin:4px 0 0;padding-left:18px;color:var(--mute);font-size:15px}
+.steps p{margin:4px 0 0;color:var(--mute);font-size:15px}
+.made{width:100%;border-collapse:collapse;font-size:15px}
+.made th,.made td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.made th{color:var(--mute);font-weight:500;width:34%}
+.faq details{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 18px;margin-bottom:10px}
+.faq summary{cursor:pointer;font-weight:600}
+.faq details p{margin:10px 0 2px;color:var(--mute);font-size:15px}
+.cta{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;margin-top:44px}
+.cta p{margin:0;max-width:60ch}
+@media (max-width:900px){.hero-split{grid-template-columns:1fr;gap:28px;padding:40px 0 20px}.clips{grid-template-columns:1fr}.stage{max-width:560px}}
+@media (max-width:560px){.two{grid-template-columns:1fr}.made th{width:42%}}
+.hero .btn{margin:0 6px 8px 0}

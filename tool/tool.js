@@ -94,6 +94,40 @@
   if (firstRun) { bookings = seed(); }
   var weekStart = monday(new Date());
   var filter = { q: '', tour: '', status: '', range: 'week' };
+  /* ---------- EXPORTS: under node (no document) hand the pure logic to module.exports and stop before any DOM code ---------- */
+  if (typeof document === 'undefined') {
+    module.exports = {
+      version: 1,
+      key: KEY,
+      sampleBookings: function () { return seed(); },
+      tours: function () { return TOURS.map(function (t) { return { id: t.id, name: t.name, time: t.time, cap: t.cap }; }); },
+      iso: iso,
+      valid: valid,
+      matches: matches,
+      setFilter: function (f) { filter = { q: f.q || '', tour: f.tour || '', status: f.status || '', range: f.range || 'week' }; },
+      seatsTaken: seatsTaken,
+      stats: function (list) {
+        var live = list.filter(function (b) { return b.status !== 'cancelled'; });
+        return {
+          total: list.length,
+          confirmed: list.filter(function (b) { return b.status === 'confirmed'; }).length,
+          pending: list.filter(function (b) { return b.status === 'pending'; }).length,
+          cancelled: list.filter(function (b) { return b.status === 'cancelled'; }).length,
+          guests: live.reduce(function (n, b) { return n + b.guests; }, 0)
+        };
+      },
+      addBooking: function (list, b) {
+        var out = list.slice();
+        if (!b || !b.id || !/^\d{4}-\d{2}-\d{2}$/.test(b.date) || !tourOf(b.tour) ||
+            !STATUS[b.status] || typeof b.name !== 'string' || !b.name || !(b.guests >= 1)) {
+          throw new Error('bad booking');
+        }
+        out.push({ id: b.id, date: b.date, tour: b.tour, name: b.name, guests: b.guests, status: b.status, note: b.note || '' });
+        return out;
+      }
+    };
+    return;
+  }
 
   var $ = function (id) { return document.getElementById(id); };
   function el(tag, cls, text) {

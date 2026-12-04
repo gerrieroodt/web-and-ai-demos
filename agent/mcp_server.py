@@ -11,7 +11,7 @@ import sys
 
 PROTOCOL_VERSION = '2024-11-05'
 
-SERVER_INFO = {'name': 'nemo-demo-agent', 'version': '1.0.0'}
+SERVER_INFO = {'name': 'demo-order-agent', 'version': '1.0.0'}
 
 # Made-up demo bookings for the invented 'Demo Bike Shop (demo)', keyed by date.
 DEMO_BOOKINGS = {
