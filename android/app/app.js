@@ -109,7 +109,10 @@
 
   // Service worker: offline start + the update banner.
   var sw = $('swstate');
-  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  if (location.hostname === 'appassets.androidplatform.net') {
+    // Inside the Android wrapper: the web files are bundled in the APK, so it always starts offline.
+    sw.textContent = 'Installed app: its files are on this device, so it opens with no connection.';
+  } else if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
     var reloading = false;
     navigator.serviceWorker.addEventListener('controllerchange', function () { if (reloading) location.reload(); });
     navigator.serviceWorker.register('sw.js').then(function (reg) {
